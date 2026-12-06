@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans SC, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#070c18"/>
+      <stop offset="55%" stop-color="#0a1224"/>
+      <stop offset="100%" stop-color="#060a14"/>
+    </linearGradient>
+    <linearGradient id="blueCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4f8cff"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="cyanBlue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#4f8cff"/>
+    </linearGradient>
+    <linearGradient id="kvGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1b2740" stroke-width="0.6" opacity="0.55"/>
+    </pattern>
+    <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#35507a"/>
+    </marker>
+  </defs>
+
+  <style>
+    .panel {
+      fill: rgba(15, 23, 42, 0.62);
+      stroke: #1e2c47;
+      stroke-width: 1.2;
+    }
+    .panel-title { fill: #dbeafe; font-size: 21px; font-weight: 600; letter-spacing: 0.5px; }
+    .label { fill: #8fa3c0; font-size: 15px; }
+    .value { fill: #cfe4ff; font-size: 15px; font-weight: 600; }
+    .note { fill: #6b809f; font-size: 13.5px; }
+    .axis { stroke: #2c3d5c; stroke-width: 1.4; }
+    .tick { stroke: #2c3d5c; stroke-width: 1.2; }
+    .formula { fill: #a9c8ff; font-size: 20px; font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; }
+
+    /* 显存条形保持静态，确保任何时刻都能准确读出比例 */
+    .bar { opacity: 0.9; }
+
+    /* 连续浮点数向右滑动 */
+    .fp-dot { animation: go 9s cubic-bezier(.45,.05,.55,.95) infinite alternate; filter: url(#softGlow); }
+    /* 量化点阶梯吸附到刻度 */
+    .q-dot { animation: go 9s steps(7, jump-both) infinite alternate; filter: url(#glow); }
+    @keyframes go {
+      from { transform: translateX(0); }
+      to   { transform: translateX(408px); }
+    }
+
+    /* 映射关系箭头 */
+    .mapArrow { stroke: #35507a; stroke-width: 1.4; fill: none; }
+
+    /* 量化粒度高亮：三种粒度轮流点亮 */
+    .hl { opacity: 0; animation: blink 9s ease-in-out infinite; }
+    .hl-tensor  { animation-delay: 0s; }
+    .hl-channel { animation-delay: 3s; }
+    .hl-group   { animation-delay: 6s; }
+    @keyframes blink {
+      0%   { opacity: 0; }
+      6%   { opacity: 0.95; }
+      27%  { opacity: 0.95; }
+      33%  { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    /* 底部显存构成条保持静态 */
+
+    .pulse { animation: breathe 3.4s ease-in-out infinite; }
+    @keyframes breathe {
+      0%, 100% { opacity: .45; }
+      50%      { opacity: 1; }
+    }
+  </style>
+
+  <!-- 背景 -->
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#grid)"/>
+  <circle cx="250" cy="120" r="260" fill="#1d4ed8" opacity="0.10"/>
+  <circle cx="1380" cy="880" r="300" fill="#0891b2" opacity="0.09"/>
+
+  <!-- 标题 -->
+  <text x="60" y="74" fill="#ffffff" font-size="38" font-weight="700" letter-spacing="1">模型量化：从浮点到整数</text>
+  <text x="60" y="112" fill="#7c93b4" font-size="17">一次前向计算的代价，由比特宽度决定</text>
+  <line x1="60" y1="132" x2="1540" y2="132" stroke="#1e2c47" stroke-width="1"/>
+  <circle cx="1520" cy="72" r="5" fill="#22d3ee" class="pulse"/>
+
+  <!-- ========== 模块 A：精度决定显存 ========== -->
+  <rect class="panel" x="48" y="168" width="470" height="676" rx="14"/>
+  <text class="panel-title" x="80" y="212">一、精度决定显存</text>
+  <text class="note" x="80" y="238">以同一个 7B 模型为例</text>
+
+  <!-- FP32 -->
+  <text class="label" x="80" y="292">FP32</text>
+  <rect class="bar bar-b1" x="80" y="302" width="252" height="24" rx="4" fill="url(#blueCyan)" opacity="0.92"/>
+  <text class="value" x="344" y="320">28 GB</text>
+
+  <!-- FP16 -->
+  <text class="label" x="80" y="372">FP16 / BF16</text>
+  <rect class="bar bar-b2" x="80" y="382" width="150" height="24" rx="4" fill="url(#blueCyan)" opacity="0.86"/>
+  <text class="value" x="242" y="400">14 GB</text>
+
+  <!-- INT8 -->
+  <text class="label" x="80" y="452">INT8</text>
+  <rect class="bar bar-b3" x="80" y="462" width="89" height="24" rx="4" fill="url(#blueCyan)" opacity="0.80"/>
+  <text class="value" x="181" y="480">7 GB</text>
+
+  <!-- INT4 -->
+  <text class="label" x="80" y="532">INT4</text>
+  <rect class="bar bar-b4" x="80" y="542" width="53" height="24" rx="4" fill="url(#blueCyan)" opacity="0.74"/>
+  <text class="value" x="145" y="560">3.5 GB</text>
+
+  <line x1="80" y1="600" x2="486" y2="600" stroke="#1e2c47" stroke-width="1"/>
+  <text class="note" x="80" y="628">INT4 权重约为 FP16 的四分之一</text>
+  <text class="note" x="80" y="654">实际文件略大：还需存量化常数等元数据</text>
+
+  <rect x="80" y="686" width="406" height="128" rx="10" fill="#0d1a2e" stroke="#243755" stroke-width="1"/>
+  <text fill="#8fa3c0" font-size="14" x="100" y="716">显存占用 =</text>
+  <text fill="#cfe4ff" font-size="14" font-weight="600" x="100" y="744">权重 + KV cache + 运行时开销</text>
+  <text fill="#f0a6c8" font-size="14" x="100" y="776">量化只压缩第一项</text>
+  <text class="note" x="100" y="800">KV cache 随上下文线性增长，不缩小</text>
+
+  <!-- ========== 模块 B：浮点到整数 ========== -->
+  <rect class="panel" x="558" y="168" width="484" height="676" rx="14"/>
+  <text class="panel-title" x="590" y="212">二、浮点到整数</text>
+  <text class="note" x="590" y="238">连续取值被压缩到有限的离散刻度上</text>
+
+  <!-- 数轴 -->
+  <line class="axis" x1="596" y1="400" x2="1004" y2="400"/>
+  <g class="tick">
+    <line x1="596"  y1="392" x2="596"  y2="408"/>
+    <line x1="654"  y1="392" x2="654"  y2="408"/>
+    <line x1="713"  y1="392" x2="713"  y2="408"/>
+    <line x1="771"  y1="392" x2="771"  y2="408"/>
+    <line x1="829"  y1="392" x2="829"  y2="408"/>
+    <line x1="887"  y1="392" x2="887"  y2="408"/>
+    <line x1="946"  y1="392" x2="946"  y2="408"/>
+    <line x1="1004" y1="392" x2="1004" y2="408"/>
+  </g>
+
+  <!-- 上行：连续浮点 -->
+  <text class="label" x="596" y="332">浮点取值</text>
+  <line x1="596" y1="348" x2="1004" y2="348" stroke="#22314c" stroke-width="1"/>
+  <circle class="fp-dot" cx="596" cy="348" r="6.5" fill="#4f8cff"/>
+
+  <!-- 下行：量化结果 -->
+  <text class="label" x="596" y="458">量化刻度</text>
+  <circle class="q-dot" cx="596" cy="428" r="7.5" fill="#22d3ee"/>
+
+  <!-- 映射关系：浮点线到量化刻度的向下箭头 -->
+  <path class="mapArrow" d="M596 360 L596 414" marker-end="url(#arrowHead)" opacity="0.55"/>
+  <text class="note" x="606" y="392">round + scale</text>
+
+  <!-- 公式 -->
+  <line x1="590" y1="500" x2="1010" y2="500" stroke="#1e2c47" stroke-width="1"/>
+  <text class="formula" x="604" y="544">q = round(x / scale)</text>
+  <text class="formula" x="604" y="584">x ≈ scale × q</text>
+  <text class="note" x="604" y="620">非对称量化再加零点：x ≈ scale × (q − zp)</text>
+
+  <rect x="590" y="648" width="420" height="120" rx="10" fill="#0d1a2e" stroke="#243755" stroke-width="1"/>
+  <text fill="#8fa3c0" font-size="14" x="610" y="678">误差来源</text>
+  <text fill="#cfe4ff" font-size="14" x="610" y="706">round 丢弃小数部分，产生舍入误差</text>
+  <text fill="#cfe4ff" font-size="14" x="610" y="734">分布越宽 → scale 越大 → 分辨率越粗</text>
+  <text class="note" x="610" y="758">所以要让数值集中，避免极端值撑大 scale</text>
+
+  <!-- ========== 模块 C：量化粒度 ========== -->
+  <rect class="panel" x="1082" y="168" width="470" height="676" rx="14"/>
+  <text class="panel-title" x="1114" y="212">三、量化粒度</text>
+  <text class="note" x="1114" y="238">决定多少个数值共用一个缩放系数</text>
+
+  <!-- 行 1：per-tensor -->
+  <text class="label" x="1114" y="286">per-tensor　整体一个系数</text>
+  <g>
+    <rect class="hl hl-tensor" x="1110" y="296" width="384" height="44" rx="8" fill="none" stroke="#22d3ee" stroke-width="2.2" filter="url(#softGlow)"/>
+    <g fill="#3b82f6" opacity="0.85">
+      <rect x="1114" y="300" width="40" height="36" rx="4"/>
+      <rect x="1162" y="300" width="40" height="36" rx="4"/>
+      <rect x="1210" y="300" width="40" height="36" rx="4"/>
+      <rect x="1258" y="300" width="40" height="36" rx="4"/>
+      <rect x="1306" y="300" width="40" height="36" rx="4"/>
+      <rect x="1354" y="300" width="40" height="36" rx="4"/>
+      <rect x="1402" y="300" width="40" height="36" rx="4"/>
+      <rect x="1450" y="300" width="40" height="36" rx="4"/>
+    </g>
+    <text class="note" x="1114" y="362">开销最小，一个离群值即可损害整体精度</text>
+  </g>
+
+  <!-- 行 2：per-channel -->
+  <text class="label" x="1114" y="434">per-channel　每个通道一个系数</text>
+  <g>
+    <g class="hl hl-channel" stroke="#22d3ee" stroke-width="2.2" fill="none" filter="url(#softGlow)">
+      <rect x="1110" y="444" width="48" height="44" rx="6"/>
+      <rect x="1158" y="444" width="48" height="44" rx="6"/>
+      <rect x="1206" y="444" width="48" height="44" rx="6"/>
+      <rect x="1254" y="444" width="48" height="44" rx="6"/>
+      <rect x="1302" y="444" width="48" height="44" rx="6"/>
+      <rect x="1350" y="444" width="48" height="44" rx="6"/>
+      <rect x="1398" y="444" width="48" height="44" rx="6"/>
+      <rect x="1446" y="444" width="48" height="44" rx="6"/>
+    </g>
+    <g opacity="0.9">
+      <rect x="1114" y="448" width="40" height="36" rx="4" fill="#3b82f6"/>
+      <rect x="1162" y="448" width="40" height="36" rx="4" fill="#4aa8f0"/>
+      <rect x="1210" y="448" width="40" height="36" rx="4" fill="#38bdf8"/>
+      <rect x="1258" y="448" width="40" height="36" rx="4" fill="#22d3ee"/>
+      <rect x="1306" y="448" width="40" height="36" rx="4" fill="#2dd4bf"/>
+      <rect x="1354" y="448" width="40" height="36" rx="4" fill="#34d399"/>
+      <rect x="1402" y="448" width="40" height="36" rx="4" fill="#4ade80"/>
+      <rect x="1450" y="448" width="40" height="36" rx="4" fill="#86efac"/>
+    </g>
+    <text class="note" x="1114" y="510">业界常用下限，精度与开销较均衡</text>
+  </g>
+
+  <!-- 行 3：per-group -->
+  <text class="label" x="1114" y="582">per-group　每 N 个权重一个系数</text>
+  <g>
+    <g class="hl hl-group" stroke="#22d3ee" stroke-width="2.2" fill="none" filter="url(#softGlow)">
+      <rect x="1110" y="592" width="96" height="44" rx="6"/>
+      <rect x="1206" y="592" width="96" height="44" rx="6"/>
+      <rect x="1302" y="592" width="96" height="44" rx="6"/>
+      <rect x="1398" y="592" width="96" height="44" rx="6"/>
+    </g>
+    <g opacity="0.9">
+      <rect x="1114" y="596" width="40" height="36" rx="4" fill="#4f8cff"/>
+      <rect x="1162" y="596" width="40" height="36" rx="4" fill="#4f8cff"/>
+      <rect x="1210" y="596" width="40" height="36" rx="4" fill="#22d3ee"/>
+      <rect x="1258" y="596" width="40" height="36" rx="4" fill="#22d3ee"/>
+      <rect x="1306" y="596" width="40" height="36" rx="4" fill="#34d399"/>
+      <rect x="1354" y="596" width="40" height="36" rx="4" fill="#34d399"/>
+      <rect x="1402" y="596" width="40" height="36" rx="4" fill="#fbbf24"/>
+      <rect x="1450" y="596" width="40" height="36" rx="4" fill="#fbbf24"/>
+    </g>
+    <text class="note" x="1114" y="658">GPTQ 默认 group_size = 128，精度更优</text>
+  </g>
+
+  <line x1="1114" y1="700" x2="1520" y2="700" stroke="#1e2c47" stroke-width="1"/>
+  <text class="note" x="1114" y="728">粒度越细，精度越好，元数据与访存成本越高</text>
+  <text class="note" x="1114" y="754">group_size 从 128 降到 32，收益已边际递减</text>
+
+  <!-- ========== 底部：部署视角 ========== -->
+  <text fill="#dbeafe" font-size="19" font-weight="600" x="60" y="898">部署视角：W4A16 与显存构成</text>
+
+  <!-- 权重条 -->
+  <text class="label" x="60" y="936">权重 W4</text>
+  <rect class="mem" x="160" y="922" width="360" height="20" rx="4" fill="url(#blueCyan)" opacity="0.9"/>
+
+  <!-- KV cache 条 -->
+  <text class="label" x="60" y="972">KV cache</text>
+  <rect class="mem" x="160" y="958" width="360" height="20" rx="4" fill="url(#kvGrad)" opacity="0.85"/>
+
+  <text class="value" x="548" y="939">权重被量化到 4 bit</text>
+  <text class="note" x="548" y="963">KV cache 保持原精度，长上下文时可能超过权重</text>
+
+  <line x1="1050" y1="900" x2="1050" y2="988" stroke="#1e2c47" stroke-width="1"/>
+
+  <text class="value" x="1082" y="935">W4A16</text>
+  <text class="note" x="1082" y="961">权重 4 bit，激活 16 bit —— 本地部署主流组合</text>
+
+  <circle cx="1520" cy="940" r="6" fill="#22d3ee" class="pulse"/>
+</svg>

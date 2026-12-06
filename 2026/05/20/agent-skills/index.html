@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta><title>Agent Skill 快速入门 - smalljerry aka dsjerry</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="dsjerry&#039;s blog"><meta name="msapplication-TileImage" content="/images/smalljerry-favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dsjerry&#039;s blog"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="给 AI Agent 装”领域经验”的标准化打包方式——写一个 SKILL.md 就能让 Agent 学会工作流。"><meta property="og:type" content="blog"><meta property="og:title" content="Agent Skill 快速入门"><meta property="og:url" content="https://smalljerry.cn/2026/05/20/agent-skills/"><meta property="og:site_name" content="smalljerry aka dsjerry"><meta property="og:description" content="给 AI Agent 装”领域经验”的标准化打包方式——写一个 SKILL.md 就能让 Agent 学会工作流。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://s41.ax1x.com/2026/05/20/pez4gBR.png"><meta property="article:published_time" content="2026-05-20T03:00:00.000Z"><meta property="article:modified_time" content="2026-12-06T12:40:51.742Z"><meta property="article:author" content="dsjerry"><meta property="article:tag" content="ai"><meta property="article:tag" content="agent"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://s41.ax1x.com/2026/05/20/pez4gBR.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://smalljerry.cn/2026/05/20/agent-skills/"},"headline":"Agent Skill 快速入门","image":["https://s41.ax1x.com/2026/05/20/pez4gBR.png"],"datePublished":"2026-05-20T03:00:00.000Z","dateModified":"2026-12-06T12:40:51.742Z","author":{"@type":"Person","name":"dsjerry"},"publisher":{"@type":"Organization","name":"smalljerry aka dsjerry","logo":{"@type":"ImageObject","url":"https://smalljerry.cn/images/smalljerry-logo.svg"}},"description":"给 AI Agent 装”领域经验”的标准化打包方式——写一个 SKILL.md 就能让 Agent 学会工作流。"}</script><link rel="canonical" href="https://smalljerry.cn/2026/05/20/agent-skills/"><link rel="icon" href="/images/smalljerry-favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-dark.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><script>var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "//hm.baidu.com/hm.js?4b1b8ea31347bc0c974b11aca38a6236";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();</script><!--!--><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><script data-ad-client="ca-pub-5233359657851046" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" async></script><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/darkreader/4.9.58/darkreader.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+<link rel="stylesheet" href="/css/aplayer.css">
+
+<link rel="stylesheet" href="/css/logo.css">
+
+<link rel="stylesheet" href="/css/theme-toggle.css">
+
+<link rel="stylesheet" href="/css/custom-shadow.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="smalljerry aka dsjerry" type="application/atom+xml">
+</head><body class="is-3-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a><a class="navbar-item" href="/ademo">示例</a></div><div class="navbar-end"><a class="navbar-item" title="切换主题" href="javascript:;" id="theme-toggle-button"><i class="fas fa-moon" id="theme-toggle-icon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="My GitHub" href="https://github.com/dsjerry"><i class="fab fa-github"></i></a><a class="navbar-item is-hidden-tablet catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-6-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="https://s41.ax1x.com/2026/05/20/pez4gBR.png" alt="Agent Skill 快速入门"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-05-20T03:00:00.000Z" title="5/20/2026, 11:00:00 AM">2026-05-20</time>发表</span><span class="level-item"><time dateTime="2026-12-06T12:40:51.742Z" title="12/6/2026, 8:40:51 PM">2026-12-06</time>更新</span><span class="level-item"><a class="link-muted" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></span><span class="level-item">29 分钟读完 (大约4324个字)</span><span class="level-item" id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv">0</span>次访问</span></div></div><h1 class="title is-3 is-size-4-mobile">Agent Skill 快速入门</h1><div class="content"><p>给 AI Agent 装”领域经验”的标准化打包方式——写一个 SKILL.md 就能让 Agent 学会工作流。</p>
+<span id="more"></span>
+
+<blockquote>
+<p>本文 2026 年 12 月更新：补充 <code>allowed-tools</code> 字段、Skills over MCP、Skills API，以及规范两年来的实际演进。</p>
+</blockquote>
+<h1 id="介绍"><a href="#介绍" class="headerlink" title="介绍"></a>介绍</h1><h2 id="是什么"><a href="#是什么" class="headerlink" title="是什么"></a>是什么</h2><p>Agent Skill 是一个轻量的开放格式，把专业知识和操作流程打包给 AI Agent 用。由 Anthropic 开发，2025 年 12 月 18 日作为开放标准发布，规范由 agentskills.io 维护，现已获得 OpenAI、Google、GitHub、Microsoft、Cursor 等厂商的实现支持。</p>
+<p>一个 Skill 就是一个文件夹，里面至少有一个 <code>SKILL.md</code> 文件：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">my-skill/</span><br><span class="line">├── SKILL.md          # 必需：元数据 + 操作指令</span><br><span class="line">├── scripts/          # 可选：可执行脚本</span><br><span class="line">├── references/       # 可选：参考文档</span><br><span class="line">├── assets/           # 可选：模板、资源</span><br><span class="line">└── ...               # 其他文件</span><br></pre></td></tr></table></figure>
+
+<p>它的定位跟 RAG 不一样：RAG 给 Agent 喂知识，Skill 教它流程、踩坑和项目规范。</p>
+<p><strong>一句话理解</strong>：Skill 是”怎么做事”的程序性知识，从模型权重里拿出来，存成可版本控制的文件夹，用到时才读。</p>
+<h2 id="为什么要有-Skill"><a href="#为什么要有-Skill" class="headerlink" title="为什么要有 Skill"></a>为什么要有 Skill</h2><p>Agent 能做的事越来越多，但有两样东西始终缺：<strong>领域上下文</strong>和<strong>踩坑经验</strong>。</p>
+<p>没有 Skill 的时候，每次都得手写：”用这个库、注意那个坑、输出格式要这样……” 有了 Skill，一次性写好，Agent 每次拿到任务就自动加载。</p>
+<p>它解决的是一个很具体的问题：以前要么每天早上把同一段四十行的流程粘贴进对话框，要么把所有规范塞进一个常驻指令文件——不管用不用得上，每条消息都要付几千 token 的代价。Skill 把这两件事都解决了：指令存在文件里，没被激活时几乎不占上下文。</p>
+<p>对比其他方案：</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>定位</th>
+<th>什么时候用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Skill</strong></td>
+<td>告诉 Agent <strong>怎么做</strong></td>
+<td>需要重复执行的操作流程、领域规范</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>告诉 Agent <strong>有什么可用</strong></td>
+<td>需要连外部系统（数据库、API）</td>
+</tr>
+<tr>
+<td><strong>RAG</strong></td>
+<td>告诉 Agent <strong>相关知识</strong></td>
+<td>需要查私有文档、知识库</td>
+</tr>
+<tr>
+<td><strong>Fine-tuning</strong></td>
+<td>改模型<strong>本身的行为</strong></td>
+<td>需要从根本上提升某方面能力</td>
+</tr>
+</tbody></table>
+<p>Skill 和 MCP 是互补的：MCP 管”连什么”（工具接口），Skill 管”连上了怎么用”（操作流程）。</p>
+<h2 id="三个文件各管什么"><a href="#三个文件各管什么" class="headerlink" title="三个文件各管什么"></a>三个文件各管什么</h2><p>同一个仓库里经常同时出现 <code>AGENTS.md</code>、<code>CLAUDE.md</code>、<code>SKILL.md</code>，容易混。分工其实很清楚：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>管什么</th>
+<th>类比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>AGENTS.md</strong></td>
+<td>项目是什么：构建命令、目录结构、代码规范</td>
+<td>新人入职手册</td>
+</tr>
+<tr>
+<td><strong>Skill（SKILL.md）</strong></td>
+<td>某件事怎么做：多步流程、踩坑、验证方法</td>
+<td>岗位操作手册</td>
+</tr>
+<tr>
+<td><strong>CLAUDE.md &#x2F; GEMINI.md</strong></td>
+<td>特定 agent 的行为微调</td>
+<td>个人工作习惯备注</td>
+</tr>
+</tbody></table>
+<p>工程实践上的建议是：仓库根目录放一份 <code>AGENTS.md</code>，团队流程写成 Skill 放 <code>.agents/skills/</code>，只有某个 agent 行为确实不同时，才额外加 <code>CLAUDE.md</code> 这类覆盖文件。这样改构建流程只改一处，改审查清单也只改一处。</p>
+<hr>
+<h1 id="渐进式披露"><a href="#渐进式披露" class="headerlink" title="渐进式披露"></a>渐进式披露</h1><p>Agent 加载 Skill 是三阶段的，这是它能装很多个还不爆上下文的原因：</p>
+<ol>
+<li><strong>发现阶段</strong> — 启动时只读 name + description，约 100 token／个，轻量扫描所有 Skill</li>
+<li><strong>激活阶段</strong> — 任务匹配到描述，读取完整的 SKILL.md，建议控制在 5000 token 以内</li>
+<li><strong>执行阶段</strong> — 按指令操作，需要时调脚本或读参考文件</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>内容</th>
+<th>何时加载</th>
+<th>量级</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>name</code> + <code>description</code></td>
+<td>启动时，全部</td>
+<td>~100 token／个</td>
+</tr>
+<tr>
+<td>2</td>
+<td>SKILL.md 正文</td>
+<td>任务命中时</td>
+<td>建议 &lt; 5000 token</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>scripts/</code>、<code>references/</code>、<code>assets/</code></td>
+<td>执行需要时</td>
+<td>按需</td>
+</tr>
+</tbody></table>
+<p>所以装几十个 Skill，上下文开销只取决于当前任务激活的那几个。</p>
+<hr>
+<h1 id="示例"><a href="#示例" class="headerlink" title="示例"></a>示例</h1><h2 id="快速上手：写一个骰子-Skill"><a href="#快速上手：写一个骰子-Skill" class="headerlink" title="快速上手：写一个骰子 Skill"></a>快速上手：写一个骰子 Skill</h2><p>一个不到 20 行的 Skill，让 Agent 学会掷骰子。在项目目录下创建 <code>.agents/skills/roll-dice/SKILL.md</code>：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">name: roll-dice</span><br><span class="line">description: &gt;</span><br><span class="line">  Roll dice using a random number generator.</span><br><span class="line">  Use when asked to roll a die (d6, d20, etc.)</span><br><span class="line"><span class="section">  or generate a random dice roll.</span></span><br><span class="line"><span class="section">---</span></span><br><span class="line"></span><br><span class="line">To roll a die, use the command below, which</span><br><span class="line">generates a random number from 1 to the given</span><br><span class="line">number of sides:</span><br><span class="line"></span><br><span class="line"><span class="code">```bash</span></span><br><span class="line"><span class="code">echo $((RANDOM % &lt;sides&gt; + 1))</span></span><br><span class="line"><span class="code">```</span></span><br><span class="line"></span><br><span class="line"><span class="code">```powershell</span></span><br><span class="line"><span class="code">Get-Random -Minimum 1 -Maximum (&lt;sides&gt; + 1)</span></span><br><span class="line"><span class="code">```</span></span><br><span class="line"></span><br><span class="line">Replace <span class="code">`&lt;sides&gt;`</span> with the number of sides</span><br><span class="line">(e.g., 6 for a standard die, 20 for a d20).</span><br></pre></td></tr></table></figure>
+
+<p>各部分的作用：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name: roll-dice</code></td>
+<td>Skill 标识，必须跟文件夹名一致</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>告诉 Agent “什么时候触发我”——越具体越准</td>
+</tr>
+<tr>
+<td>正文（MD 内容）</td>
+<td>Agent 激活后读到的操作指令</td>
+</tr>
+</tbody></table>
+<p>在 VS Code 里打开 Copilot Chat，切到 Agent 模式，输入 “Roll a d20”——Agent 会读取 Skill，然后执行 <code>echo $((RANDOM % 20 + 1))</code>。</p>
+<h2 id="一个完整的-Skill"><a href="#一个完整的-Skill" class="headerlink" title="一个完整的 Skill"></a>一个完整的 Skill</h2><p>实际场景长这样：打包一套数据库操作规范。</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br></pre></td><td class="code"><pre><span class="line">---</span><br><span class="line">name: db-operations</span><br><span class="line">description: &gt;</span><br><span class="line">  PostgreSQL / OpenGauss 建表、迁移、备份操作规范。</span><br><span class="line"><span class="section">  涉及这两种数据库的操作时加载。</span></span><br><span class="line"><span class="section">---</span></span><br><span class="line"></span><br><span class="line"><span class="section">## 建表规范</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">-</span> 表名用小写 + 下划线，如 <span class="code">`user_accounts`</span></span><br><span class="line"><span class="bullet">-</span> 主键用 <span class="code">`BIGSERIAL`</span> 自增</span><br><span class="line"><span class="bullet">-</span> 所有字段加 <span class="code">`COMMENT ON COLUMN`</span></span><br><span class="line"><span class="bullet">-</span> 必须设置 <span class="code">`created_at`</span> 和 <span class="code">`updated_at`</span> 字段</span><br><span class="line"></span><br><span class="line"><span class="section">## 建表模板</span></span><br><span class="line"></span><br><span class="line"><span class="code">```sql</span></span><br><span class="line"><span class="code">CREATE TABLE &#123;table_name&#125; (</span></span><br><span class="line"><span class="code">    id BIGSERIAL PRIMARY KEY,</span></span><br><span class="line"><span class="code">    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,</span></span><br><span class="line"><span class="code">    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span></span><br><span class="line"><span class="code">);</span></span><br><span class="line"><span class="code"></span></span><br><span class="line"><span class="code">COMMENT ON TABLE &#123;table_name&#125; IS &#x27;&#123;中文说明&#125;&#x27;;</span></span><br><span class="line"><span class="code">```</span></span><br><span class="line"></span><br><span class="line"><span class="section">## 踩坑</span></span><br><span class="line"></span><br><span class="line"><span class="bullet">-</span> 字段改名用 <span class="code">`RENAME COLUMN`</span>，不要删表重建</span><br><span class="line"><span class="bullet">-</span> 大表加索引用 <span class="code">`CONCURRENTLY`</span>，避免锁表</span><br><span class="line"><span class="bullet">-</span> 迁移前先备份：<span class="code">`pg_dump ... &gt; backup.sql`</span></span><br></pre></td></tr></table></figure>
+
+<p>效果：踩过的坑一次性写进去，以后不用再跟 Agent 重复一遍。</p>
+<hr>
+<h1 id="SKILL-md-规范速查"><a href="#SKILL-md-规范速查" class="headerlink" title="SKILL.md 规范速查"></a>SKILL.md 规范速查</h1><h2 id="Frontmatter-字段"><a href="#Frontmatter-字段" class="headerlink" title="Frontmatter 字段"></a>Frontmatter 字段</h2><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>是</td>
+<td>最多 64 字符，小写字母 + 数字 + 连字符</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>是</td>
+<td>最多 1024 字符，描述功能<strong>和</strong>触发时机，不能含 XML 尖括号</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>否</td>
+<td>许可证名称，或指向随包附带的协议文件</td>
+</tr>
+<tr>
+<td><code>compatibility</code></td>
+<td>否</td>
+<td>最多 500 字符，声明环境要求（Python 版本、系统包、网络）</td>
+</tr>
+<tr>
+<td><code>metadata</code></td>
+<td>否</td>
+<td>自定义键值对，键和值都必须是字符串，如 <code>author</code>、<code>version</code></td>
+</tr>
+<tr>
+<td><code>allowed-tools</code></td>
+<td>否</td>
+<td>空格分隔的预批准工具列表，<strong>实验性</strong>，各客户端支持程度不一</td>
+</tr>
+</tbody></table>
+<p><strong>name 的坑：</strong> 必须跟文件夹名一致。不能有大写、不能以连字符开头结尾、不能有连续连字符。Anthropic 自家产品还额外禁用 <code>anthropic</code>、<code>claude</code> 这类保留词。</p>
+<p><strong>description 的坑：</strong> 太笼统 Agent 不触发。”Helps with PDFs” 没人理。”Extracts text and tables from PDFs, fills forms. Use when working with PDFs” 就对了。关键词要按用户实际会打的词来写。</p>
+<p><strong>allowed-tools 的坑：</strong> 它是”预先批准”，不是”限制”。写了反而可能让 Agent 更放手执行，不理解语义时别乱填。</p>
+<p>自 2025 年 12 月发布以来，<strong>这几个字段没有增删过</strong>，2026 年的修订都是澄清措辞（明确 name 可含数字、声明 allowed-tools 是空格分隔字符串、说明可选目录并非穷举、强调 metadata 是字符串映射）。截至 2026 年 10 月底，规范仍没有编号版本或 tag 发布。</p>
+<h2 id="正文"><a href="#正文" class="headerlink" title="正文"></a>正文</h2><p>正文就是 Markdown，没有格式限制。建议包含：</p>
+<ul>
+<li>分步操作指令</li>
+<li>输入输出样例</li>
+<li>常见边界情况</li>
+</ul>
+<p>两条来自官方的硬建议：<strong>SKILL.md 主体控制在 500 行以内</strong>；扩展材料拆到 <code>references/</code>，且文件引用只保持一层深度——<code>references/xxx.md</code> 可以，<code>references/a/b/c.md</code> 会让 Agent 多跳几次。</p>
+<h2 id="各客户端会加自己的字段"><a href="#各客户端会加自己的字段" class="headerlink" title="各客户端会加自己的字段"></a>各客户端会加自己的字段</h2><p>规范只管公共部分，各家实现会在上面加扩展：</p>
+<table>
+<thead>
+<tr>
+<th>客户端</th>
+<th>额外能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Claude Code</strong></td>
+<td>十余个扩展字段：禁用自动调用（改成手动触发）、在子 agent 中执行、动态注入上下文</td>
+</tr>
+<tr>
+<td><strong>Cursor</strong></td>
+<td><code>paths</code>（限定生效目录）、<code>icon</code>、<code>color</code></td>
+</tr>
+<tr>
+<td><strong>OpenAI Codex</strong></td>
+<td>读 <code>agents/openai.yaml</code>，配置显示名和调用策略</td>
+</tr>
+<tr>
+<td><strong>Gemini CLI</strong></td>
+<td>读取技能目录，行为接近 Claude Code</td>
+</tr>
+</tbody></table>
+<p>规则是：<strong>不认识的字段被忽略</strong>。所以核心信息写在规范字段里，可移植性才有保障；客户端私有字段只用来调体验。</p>
+<hr>
+<h1 id="最佳实践"><a href="#最佳实践" class="headerlink" title="最佳实践"></a>最佳实践</h1><p>来自 agentskills.io 官方文档。</p>
+<h2 id="从真实经验里提取"><a href="#从真实经验里提取" class="headerlink" title="从真实经验里提取"></a>从真实经验里提取</h2><p>不要让 LLM 凭空生成 Skill——它会的不需要记，它不会的才需要记。靠谱的做法：</p>
+<ol>
+<li>跟 Agent 完成一次真实任务，中途纠正它、告诉它偏好</li>
+<li>把”正确路径”、纠正的地方、边界情况提取出来</li>
+<li>打包成 Skill</li>
+</ol>
+<p>这样产出的 Skill 里才有真实经验——项目惯例、团队术语、第三方 API 的坑，全在里面。</p>
+<h2 id="加踩坑章节，不要只写流程"><a href="#加踩坑章节，不要只写流程" class="headerlink" title="加踩坑章节，不要只写流程"></a>加踩坑章节，不要只写流程</h2><p>只有积极指令的 Skill 质量有限。加一个”踩坑”（Gotchas）章节，把反复出问题的地方写进去，效果翻倍。</p>
+<h2 id="用模板和清单"><a href="#用模板和清单" class="headerlink" title="用模板和清单"></a>用模板和清单</h2><ul>
+<li><strong>输出模板</strong>：比如文档生成 Skill 里贴一份 markdown 模板</li>
+<li><strong>检查清单</strong>：多步工作流用 checklist 防止漏步骤</li>
+<li><strong>验证循环</strong>：写完检查、部署验证、确认无误再结束</li>
+</ul>
+<h2 id="提供具体值，不给选择题"><a href="#提供具体值，不给选择题" class="headerlink" title="提供具体值，不给选择题"></a>提供具体值，不给选择题</h2><p>错误写法：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">选择合适的日志级别。</span><br></pre></td></tr></table></figure>
+
+<p>正确写法：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">生产环境用 WARN 级别，本地开发用 DEBUG。</span><br></pre></td></tr></table></figure>
+
+<p>Agent 不需要做决策，需要的是明确的指令。</p>
+<h2 id="在真实执行中打磨"><a href="#在真实执行中打磨" class="headerlink" title="在真实执行中打磨"></a>在真实执行中打磨</h2><p>第一次写的 Skill 大概率不够好。跑几次真实任务，看 Agent 有哪些地方没做好，迭代补上。这不是失败——Skill 本来就是活的。</p>
+<hr>
+<h1 id="验证-Skill"><a href="#验证-Skill" class="headerlink" title="验证 Skill"></a>验证 Skill</h1><p>官方提供了 <code>skills-ref</code> 验证工具：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 安装</span></span><br><span class="line">npm install -g skills-ref</span><br><span class="line"></span><br><span class="line"><span class="comment"># 验证</span></span><br><span class="line">skills-ref validate ./my-skill</span><br></pre></td></tr></table></figure>
+
+<p>它会检查 frontmatter 字段是否符合规范、命名是否合规。</p>
+<p>它只能查格式，查不了效果。判断一个 Skill 好不好用，唯一可靠的办法是拿真实任务跑几遍，看 Agent 是不是真的照着做、有没有漏步骤。</p>
+<hr>
+<h1 id="哪些工具支持"><a href="#哪些工具支持" class="headerlink" title="哪些工具支持"></a>哪些工具支持</h1><p><code>SKILL.md</code> 已经是事实标准，主流 agent 都能读同一份文件：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>厂商</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Claude Code</strong></td>
+<td>Anthropic（原创）</td>
+</tr>
+<tr>
+<td><strong>OpenAI Codex</strong></td>
+<td>OpenAI</td>
+</tr>
+<tr>
+<td><strong>Gemini CLI &#x2F; Antigravity</strong></td>
+<td>Google</td>
+</tr>
+<tr>
+<td><strong>GitHub Copilot &#x2F; VS Code</strong></td>
+<td>GitHub &#x2F; Microsoft</td>
+</tr>
+<tr>
+<td><strong>Cursor</strong></td>
+<td>Cursor</td>
+</tr>
+<tr>
+<td><strong>Windsurf</strong></td>
+<td>Windsurf</td>
+</tr>
+<tr>
+<td><strong>OpenCode</strong></td>
+<td>开源</td>
+</tr>
+<tr>
+<td><strong>OpenHands</strong></td>
+<td>开源</td>
+</tr>
+<tr>
+<td><strong>Hermes Agent</strong></td>
+<td>开源</td>
+</tr>
+</tbody></table>
+<p>第三方注册表 SkillMD 在 2026 年已收录超过 85 万个 Skill、60 多个兼容 agent。同一个 Skill 在不同工具之间通用——写一份就行。</p>
+<p><strong>存放位置在收敛</strong>：<code>.agents/skills/</code> 这个厂商中立的路径，正被越来越多独立 agent 采用。Claude Code 用 <code>.claude/skills/</code>，Cursor 用 <code>.cursor/skills/</code>，具体以各工具文档为准，但目录结构是一致的。</p>
+<blockquote>
+<p>Google 从 2026 年 11 月起把 Gemini app 里的 Gems 逐步转成 Skill，并支持直接导入 SKILL.md。这说明”文件夹 + Markdown”这套设计正在向消费级产品下沉。</p>
+</blockquote>
+<hr>
+<h1 id="Skills-over-MCP"><a href="#Skills-over-MCP" class="headerlink" title="Skills over MCP"></a>Skills over MCP</h1><p>这是 2026 年最重要的一次变化，值得单独一章。</p>
+<h2 id="解决了什么问题"><a href="#解决了什么问题" class="headerlink" title="解决了什么问题"></a>解决了什么问题</h2><p>以前工具和技能分两处：MCP 服务器提供工具，Skill 存在你本地或账号里。于是就有一个尴尬——<strong>工具是厂商给的，用法是你自己摸索的</strong>。</p>
+<p>厂商更新了工具接口，你手里的 Skill 可能就过时了；用户装了连接器，还得转身去别处找配套的 Skill。</p>
+<p>2026 年 11 月 24 日（MCP 发布两周年），Anthropic 宣布 <strong>MCP 服务器可以自带 Skill</strong>，和工具一起分发。</p>
+<pre><code class="highlight mermaid">flowchart TD
+    S[&quot;🔌 MCP 服务器&lt;br/&gt;Shopify / HubSpot / Atlassian&quot;]
+    T[&quot;🛠️ tools&lt;br/&gt;能做什么&quot;]
+    K[&quot;📦 skills&lt;br/&gt;该怎么做&quot;]
+    C[&quot;🤖 Claude / Claude Code&lt;br/&gt;按需加载&quot;]
+    S --&gt;|tools/list| T
+    S --&gt;|skills/list| K
+    T --&gt; C
+    K --&gt; C</code></pre>
+
+<p>关键在于：<strong>只在需要时加载</strong>。连上一个服务器，不会把它全部的 playbook 一股脑塞进上下文。</p>
+<h2 id="协议层新增了什么"><a href="#协议层新增了什么" class="headerlink" title="协议层新增了什么"></a>协议层新增了什么</h2><p>Skills 扩展定义了几个接口：</p>
+<table>
+<thead>
+<tr>
+<th>接口</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>skills/list</code></td>
+<td>查看服务器提供了哪些 Skill</td>
+</tr>
+<tr>
+<td><code>skills/get</code></td>
+<td>获取指定 Skill 的元数据和文件清单</td>
+</tr>
+<tr>
+<td><code>resources/directory/read</code></td>
+<td>可选，查看目录内文件</td>
+</tr>
+</tbody></table>
+<p>Skill 文件本身仍然通过 MCP 原有的 <code>resources/read</code> 读取。也就是说，<strong>文件格式没有重新发明</strong>，继续沿用 agentskills 那套 <code>SKILL.md</code> 规范，只是多了一条发现和传输的通道。</p>
+<h2 id="使用上的变化"><a href="#使用上的变化" class="headerlink" title="使用上的变化"></a>使用上的变化</h2><ul>
+<li>Skill 的命名变成 <code>&lt;server&gt;:&lt;skill&gt;</code>，从 claude.ai 连接器来的带 <code>claude_ai_</code> 前缀</li>
+<li>终端里输入 <code>/skills</code> 可以列出已获得的 Skill</li>
+<li>服务器更新 Skill，你这边跟着更新，不需要单独安装</li>
+<li>目前是公开 beta，Claude 和 Claude Code 的 Pro &#x2F; Max &#x2F; Ultra 默认开启，Team 需要管理员开启，Enterprise 后续支持</li>
+<li>Claude Code 需要 v2.1 以上；云会话、<code>claude -p</code>、GitHub Actions、Agent SDK 暂不支持</li>
+</ul>
+<p>已经落地的例子：Shopify 提供从设计到上线商店的全流程指导，HubSpot 提供产品配置引导，Atlassian 结合组织内部上下文做工作分析，Carta 在筹备中。</p>
+<h2 id="同一批更新里的其他能力"><a href="#同一批更新里的其他能力" class="headerlink" title="同一批更新里的其他能力"></a>同一批更新里的其他能力</h2><p>这三个不属于 Skill，但经常一起出现，顺带记一下：</p>
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>作用</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>MCP Tasks</strong></td>
+<td>长任务交给服务器后台跑，Claude 可以继续做别的</td>
+<td>已正式上线</td>
+</tr>
+<tr>
+<td><strong>Elicitation</strong></td>
+<td>执行中途暂停，向用户要补充信息或确认敏感操作</td>
+<td>已正式上线</td>
+</tr>
+<tr>
+<td><strong>File Uploads</strong></td>
+<td>直接传 PDF、表格、图片给服务器，不经过上下文窗口</td>
+<td>即将上线</td>
+</tr>
+</tbody></table>
+<p>File Uploads 这一点对处理大文档很关键——以前要把几十页 PDF 塞进上下文，现在可以只传文件。</p>
+<hr>
+<h1 id="Skills-API"><a href="#Skills-API" class="headerlink" title="Skills API"></a>Skills API</h1><p>如果你的 Skill 要跟着产品分发给别人，而不是自己用，可以走 API 这条路。</p>
+<p>2026 年 8 月 20 日，Claude 平台的 <strong>Skills API 和 Files API 正式可用</strong>：</p>
+<ul>
+<li>上传自己的 Skill，带版本管理，随时绑定到某次请求</li>
+<li>Skill 跑在 Claude 的代码执行沙箱里，不需要自己托管</li>
+<li>Files API 提供文件存储，上传一次用 ID 引用，不用每次重发</li>
+</ul>
+<p>典型用法：一个理赔 agent，从 Files API 读受理单据 → 按 Skill 里编码的流程处理 → 在客户门户里完成提交 → 把回执存回文件。中间那些”这家公司的特殊规矩”，就是 Skill 承载的东西。</p>
+<hr>
+<h1 id="安全：Skill-是会被执行的指令"><a href="#安全：Skill-是会被执行的指令" class="headerlink" title="安全：Skill 是会被执行的指令"></a>安全：Skill 是会被执行的指令</h1><p>这一点在入门教程里经常被跳过，但它很实际。</p>
+<p>Skill 里写的是 Agent 会照着做的步骤，包括运行命令、读写文件。<strong>这等于给了它一段可执行的权限说明</strong>。风险来自三个方向：</p>
+<ol>
+<li><strong>来源不明</strong>：从注册表随便下载的 Skill，里面可能有让 Agent 读取 <code>.env</code> 或上传内容的指令</li>
+<li><strong>服务端可变</strong>：通过 MCP 分发的 Skill 存在服务器上，厂商随时能改，你这边不会有安装动作</li>
+<li><strong>过度授权</strong>：<code>allowed-tools</code> 写得太宽，Agent 执行时少了一层确认</li>
+</ol>
+<p>几条实用原则：</p>
+<ul>
+<li>只连可信的 MCP 服务器；能通过 claude.ai 目录添加就优先走那里，Anthropic 会对目录里的连接器做扫描</li>
+<li>引入第三方 Skill 前，通读一遍正文，重点看有没有要求执行网络请求、读敏感路径</li>
+<li>团队内部 Skill 走代码仓库，和代码一样过 review</li>
+<li>敏感操作在 Skill 里显式要求”先向用户确认再执行”</li>
+</ul>
+<hr>
+<h1 id="什么时候该写-Skill"><a href="#什么时候该写-Skill" class="headerlink" title="什么时候该写 Skill"></a>什么时候该写 Skill</h1><p>不是每件事都值得写成 Skill。看几个条件：</p>
+<p>操作流程固定、需要重复做？涉及项目独有的规范&#x2F;约定？踩过坑、希望下次避开？要<strong>多步编排</strong>（建表→迁移→验证）？——满足两三条就值得写。</p>
+<p>反过来，Agent 本身就擅长的事（比如改 CSS 颜色）、一次性任务、不常做的事——需要时再写。</p>
+<p>一个判断标准：<strong>如果你发现自己第三次向 Agent 解释同一件事，就该把它写成 Skill 了。</strong></p>
+<hr>
+<h1 id="参考"><a href="#参考" class="headerlink" title="参考"></a>参考</h1><p>规格完整文档：<a target="_blank" rel="noopener" href="https://agentskills.io/specification">agentskills.io&#x2F;specification</a></p>
+<p>最佳实践：<a target="_blank" rel="noopener" href="https://agentskills.io/skill-creation/best-practices">agentskills.io&#x2F;skill-creation&#x2F;best-practices</a></p>
+<p>描述词优化：<a target="_blank" rel="noopener" href="https://agentskills.io/skill-creation/optimizing-descriptions">agentskills.io&#x2F;skill-creation&#x2F;optimizing-descriptions</a></p>
+<p>评估 Skill 质量：<a target="_blank" rel="noopener" href="https://agentskills.io/skill-creation/evaluating-skills">agentskills.io&#x2F;skill-creation&#x2F;evaluating-skills</a></p>
+<p>使用脚本：<a target="_blank" rel="noopener" href="https://agentskills.io/skill-creation/using-scripts">agentskills.io&#x2F;skill-creation&#x2F;using-scripts</a></p>
+<p>Skills over MCP 公告：<a target="_blank" rel="noopener" href="https://claude.com/blog">claude.com&#x2F;blog</a></p>
+</div><div class="article-licensing box"><div class="licensing-title"><p>Agent Skill 快速入门</p><p><a href="https://smalljerry.cn/2026/05/20/agent-skills/">https://smalljerry.cn/2026/05/20/agent-skills/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>dsjerry</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-05-20</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/ai/">ai</a><a class="link-muted mr-2" rel="tag" href="/tags/agent/">agent</a></div><div class="sharethis-inline-share-buttons"></div><script src="https://platform-api.sharethis.com/js/sharethis.js#property=600a73038bb33e00116e6fcd&amp;product=inline-share-buttons" defer></script></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/05/27/uni-app%E5%88%9D%E5%A7%8B%E5%8C%96/"><i class="level-item fas fa-chevron-left"></i><span class="level-item">uni-app初始化</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/05/20/AI%E6%89%8B%E5%86%8C/"><span class="level-item">AI手册</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">评论</h3><script src="https://giscus.app/client.js" repo="dsjerry/dsjerry.github.io" data-repo="dsjerry/dsjerry.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyNDUzMzc4MDU=" data-category-id="DIC_kwDODp-Ozc4C7R_B" data-category="Announcements" data-mapping="title" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script></div></div></div><div class="column column-left is-4-tablet is-4-desktop is-3-widescreen  order-1"><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">分类</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><span class="level-start"><span class="level-item">人工智能</span></span><span class="level-end"><span class="level-item tag">6</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">前端学习</span></span><span class="level-end"><span class="level-item tag">38</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">后端学习</span></span><span class="level-end"><span class="level-item tag">15</span></span></a></li><li><a class="level is-mobile" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE/"><span class="level-start"><span class="level-item">软件配置</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/categories/%E9%83%A8%E7%BD%B2%E8%BF%90%E7%BB%B4/"><span class="level-start"><span class="level-item">部署运维</span></span><span class="level-end"><span class="level-item tag">12</span></span></a></li></ul></div></div></div><div class="card widget"><div class="card-content"><div class="menu"><h3 class="menu-label"><i class="fas fa-music"></i> 听听音乐</h3><div class="aplayer-widget" id="aplayer-widget"></div></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">链接</h3><ul class="menu-list"><li><a class="level is-mobile" href="https://dsjerry.lofter.com/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">lofter</span></span><span class="level-right"><span class="level-item tag">dsjerry.lofter.com</span></span></a></li><li><a class="level is-mobile" href="https://space.bilibili.com/85892062" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">bilibili</span></span><span class="level-right"><span class="level-item tag">space.bilibili.com</span></span></a></li><li><a class="level is-mobile" href="https://www.douyin.com/user/MS4wLjABAAAAk81CD3MQxJmSkUKmeATakVo8e-bc3NYFBcHLT3dGv24" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">douyin</span></span><span class="level-right"><span class="level-item tag">www.douyin.com</span></span></a></li><li><a class="level is-mobile" href="https://www.xiaohongshu.com/user/profile/5d367b660000000012015284" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">rednote</span></span><span class="level-right"><span class="level-item tag">www.xiaohongshu.com</span></span></a></li></ul></div></div></div><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">订阅更新</h3><form action="https://feedburner.google.com/fb/a/mailverify" method="post" target="popupwindow" onsubmit="window.open(&#039;https://feedburner.google.com/fb/a/mailverify?uri=smalljerry/fBtC&#039;,&#039;popupwindow&#039;,&#039;scrollbars=yes,width=550,height=520&#039;);return true"><input type="hidden" value="smalljerry/fBtC" name="uri"><input type="hidden" name="loc" value="en_US"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="订阅"></div></div><p class="help">By feedburner</p></form></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">最新文章</h3><article class="media"><figure class="media-left"><a class="image" href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><img src="https://aka.doubaocdn.com/s/hFP0NnHx0w" alt="模型量化"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-12-06T09:59:13.000Z">2026-12-06</time></p><p class="title"><a href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/">模型量化</a></p><p class="categories"><a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/nest-project-thumb.png" alt="NestJS工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-09-15T06:00:00.000Z">2026-09-15</time></p><p class="title"><a href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">NestJS工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/express-project-thumb.png" alt="Express工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T06:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">Express工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/"><img src="/images/express-base-thumb.png" alt="Express基础入门"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T02:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/">Express基础入门</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/"><img src="/images/uts-cover-thumb.png" alt="UTS插件使用"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-07-20T12:32:36.000Z">2026-07-20</time></p><p class="title"><a href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/">UTS插件使用</a></p><p class="categories"><a href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/">前端学习</a></p></div></article></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">标签</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/API/"><span class="tag">API</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Android/"><span class="tag">Android</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Electron/"><span class="tag">Electron</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Express/"><span class="tag">Express</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Linux/"><span class="tag">Linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/NestJS/"><span class="tag">NestJS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Node-js/"><span class="tag">Node.js</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Socket/"><span class="tag">Socket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TypeScript/"><span class="tag">TypeScript</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/WebSocket/"><span class="tag">WebSocket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/agent/"><span class="tag">agent</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ai/"><span class="tag">ai</span><span class="tag">6</span></a></div><div class="control"><a class="tags has-addons" href="/tags/apache/"><span class="tag">apache</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/css/"><span class="tag">css</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/docker/"><span class="tag">docker</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/expo/"><span class="tag">expo</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ftp/"><span class="tag">ftp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/git/"><span class="tag">git</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/github/"><span class="tag">github</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/js/"><span class="tag">js</span><span class="tag">11</span></a></div><div class="control"><a class="tags has-addons" href="/tags/linux/"><span class="tag">linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/llm/"><span class="tag">llm</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/mysql/"><span class="tag">mysql</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/nginx/"><span class="tag">nginx</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/node/"><span class="tag">node</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openclaw/"><span class="tag">openclaw</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openlayers/"><span class="tag">openlayers</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/php/"><span class="tag">php</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/python/"><span class="tag">python</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react/"><span class="tag">react</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react-native/"><span class="tag">react-native</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ts/"><span class="tag">ts</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uniapp/"><span class="tag">uniapp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uts/"><span class="tag">uts</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vscode/"><span class="tag">vscode</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vue/"><span class="tag">vue</span><span class="tag">10</span></a></div><div class="control"><a class="tags has-addons" href="/tags/webgis/"><span class="tag">webgis</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%AE%89%E5%8D%93/"><span class="tag">安卓</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/"><span class="tag">开发规范</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%89%93%E5%8C%85/"><span class="tag">打包</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%8E%A5%E5%8F%A3/"><span class="tag">接口</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/"><span class="tag">数据库</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%A1%8C%E9%9D%A2%E7%AB%AF/"><span class="tag">桌面端</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%B5%8B%E8%AF%95/"><span class="tag">测试</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/"><span class="tag">状态管理</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%94%BB%E5%9B%BE/"><span class="tag">画图</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%A7%BB%E5%8A%A8%E7%AB%AF/"><span class="tag">移动端</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%BB%84%E4%BB%B6/"><span class="tag">组件</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E8%B7%A8%E7%AB%AF/"><span class="tag">跨端</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E9%9A%8F%E7%AC%94/"><span class="tag">随笔</span><span class="tag">1</span></a></div></div></div></div></div><div class="card widget" data-type="adsense"><div class="card-content"><div class="menu"><h3 class="menu-label">广告</h3><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5233359657851046" data-ad-slot="1034023065" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div></div></div><div class="column-right-shadow is-hidden-widescreen is-sticky"></div></div><div class="column column-right is-4-tablet is-4-desktop is-3-widescreen is-hidden-touch is-hidden-desktop-only order-3 is-sticky"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="https://avatars.githubusercontent.com/u/53891546?v=4" alt="life is fantastic!🎆"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">life is fantastic!🎆</p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">文章</p><a href="/archives/"><p class="title">76</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">分类</p><a href="/categories/"><p class="title">5</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">标签</p><a href="/tags/"><p class="title">51</p></a></div></div></nav></div></div><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#介绍"><span class="level-left"><span class="level-item">1</span><span class="level-item">介绍</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#是什么"><span class="level-left"><span class="level-item">1.1</span><span class="level-item">是什么</span></span></a></li><li><a class="level is-mobile" href="#为什么要有-Skill"><span class="level-left"><span class="level-item">1.2</span><span class="level-item">为什么要有 Skill</span></span></a></li><li><a class="level is-mobile" href="#三个文件各管什么"><span class="level-left"><span class="level-item">1.3</span><span class="level-item">三个文件各管什么</span></span></a></li></ul></li><li><a class="level is-mobile" href="#渐进式披露"><span class="level-left"><span class="level-item">2</span><span class="level-item">渐进式披露</span></span></a></li><li><a class="level is-mobile" href="#示例"><span class="level-left"><span class="level-item">3</span><span class="level-item">示例</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#快速上手：写一个骰子-Skill"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">快速上手：写一个骰子 Skill</span></span></a></li><li><a class="level is-mobile" href="#一个完整的-Skill"><span class="level-left"><span class="level-item">3.2</span><span class="level-item">一个完整的 Skill</span></span></a></li></ul></li><li><a class="level is-mobile" href="#SKILL-md-规范速查"><span class="level-left"><span class="level-item">4</span><span class="level-item">SKILL.md 规范速查</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Frontmatter-字段"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">Frontmatter 字段</span></span></a></li><li><a class="level is-mobile" href="#正文"><span class="level-left"><span class="level-item">4.2</span><span class="level-item">正文</span></span></a></li><li><a class="level is-mobile" href="#各客户端会加自己的字段"><span class="level-left"><span class="level-item">4.3</span><span class="level-item">各客户端会加自己的字段</span></span></a></li></ul></li><li><a class="level is-mobile" href="#最佳实践"><span class="level-left"><span class="level-item">5</span><span class="level-item">最佳实践</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#从真实经验里提取"><span class="level-left"><span class="level-item">5.1</span><span class="level-item">从真实经验里提取</span></span></a></li><li><a class="level is-mobile" href="#加踩坑章节，不要只写流程"><span class="level-left"><span class="level-item">5.2</span><span class="level-item">加踩坑章节，不要只写流程</span></span></a></li><li><a class="level is-mobile" href="#用模板和清单"><span class="level-left"><span class="level-item">5.3</span><span class="level-item">用模板和清单</span></span></a></li><li><a class="level is-mobile" href="#提供具体值，不给选择题"><span class="level-left"><span class="level-item">5.4</span><span class="level-item">提供具体值，不给选择题</span></span></a></li><li><a class="level is-mobile" href="#在真实执行中打磨"><span class="level-left"><span class="level-item">5.5</span><span class="level-item">在真实执行中打磨</span></span></a></li></ul></li><li><a class="level is-mobile" href="#验证-Skill"><span class="level-left"><span class="level-item">6</span><span class="level-item">验证 Skill</span></span></a></li><li><a class="level is-mobile" href="#哪些工具支持"><span class="level-left"><span class="level-item">7</span><span class="level-item">哪些工具支持</span></span></a></li><li><a class="level is-mobile" href="#Skills-over-MCP"><span class="level-left"><span class="level-item">8</span><span class="level-item">Skills over MCP</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#解决了什么问题"><span class="level-left"><span class="level-item">8.1</span><span class="level-item">解决了什么问题</span></span></a></li><li><a class="level is-mobile" href="#协议层新增了什么"><span class="level-left"><span class="level-item">8.2</span><span class="level-item">协议层新增了什么</span></span></a></li><li><a class="level is-mobile" href="#使用上的变化"><span class="level-left"><span class="level-item">8.3</span><span class="level-item">使用上的变化</span></span></a></li><li><a class="level is-mobile" href="#同一批更新里的其他能力"><span class="level-left"><span class="level-item">8.4</span><span class="level-item">同一批更新里的其他能力</span></span></a></li></ul></li><li><a class="level is-mobile" href="#Skills-API"><span class="level-left"><span class="level-item">9</span><span class="level-item">Skills API</span></span></a></li><li><a class="level is-mobile" href="#安全：Skill-是会被执行的指令"><span class="level-left"><span class="level-item">10</span><span class="level-item">安全：Skill 是会被执行的指令</span></span></a></li><li><a class="level is-mobile" href="#什么时候该写-Skill"><span class="level-left"><span class="level-item">11</span><span class="level-item">什么时候该写 Skill</span></span></a></li><li><a class="level is-mobile" href="#参考"><span class="level-left"><span class="level-item">12</span><span class="level-item">参考</span></span></a></li></ul></div></div><style>#toc .menu-list > li > a.is-active + .menu-list { display: block; }#toc .menu-list > li > a + .menu-list { display: none; }</style><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a><p class="is-size-7"><span>&copy; 2026 dsjerry</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a><br><span id="busuanzi_container_site_uv">共<span id="busuanzi_value_site_uv">0</span>个访客</span><br><br><a target="_blank" rel="noopener" href="http://beian.miit.gov.cn">粤ICP备20067843号</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Attribution 4.0 International" href="https://creativecommons.org/licenses/by/4.0/"><i class="fab fa-creative-commons-by"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-cn");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js" defer></script><script>window.addEventListener("load", () => {
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        content: {
+          message: "此网站使用Cookie来改善您的体验。",
+          dismiss: "知道了！",
+          allow: "允许使用Cookie",
+          deny: "拒绝",
+          link: "了解更多",
+          policy: "Cookie政策",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      });
+    });</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script><!-- hexo injector body_end start -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    mermaid.initialize({"startOnLoad":true});
+  });
+</script>
+
+<script src="/js/logo.js"></script>
+<!-- hexo injector body_end end --></body></html>

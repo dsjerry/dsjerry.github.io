@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta><title>ReactNative初始化 - smalljerry aka dsjerry</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="dsjerry&#039;s blog"><meta name="msapplication-TileImage" content="/images/smalljerry-favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dsjerry&#039;s blog"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="主流初始化方式有两种：官方脚手架（React Native CLI）和 Expo。Expo 是官方推荐方式，CLI 适合需要精确控制版本或深度集成原生模块的场景。"><meta property="og:type" content="blog"><meta property="og:title" content="ReactNative初始化"><meta property="og:url" content="https://smalljerry.cn/2026/05/03/ReactNative%E5%88%9D%E5%A7%8B%E5%8C%96/"><meta property="og:site_name" content="smalljerry aka dsjerry"><meta property="og:description" content="主流初始化方式有两种：官方脚手架（React Native CLI）和 Expo。Expo 是官方推荐方式，CLI 适合需要精确控制版本或深度集成原生模块的场景。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://s41.ax1x.com/2026/05/03/pe7yJdf.png"><meta property="article:published_time" content="2026-05-03T02:54:24.000Z"><meta property="article:modified_time" content="2026-12-06T09:57:11.966Z"><meta property="article:author" content="dsjerry"><meta property="article:tag" content="react-native"><meta property="article:tag" content="react"><meta property="article:tag" content="移动端"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://s41.ax1x.com/2026/05/03/pe7yJdf.png"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://smalljerry.cn/2026/05/03/ReactNative%E5%88%9D%E5%A7%8B%E5%8C%96/"},"headline":"ReactNative初始化","image":["https://s41.ax1x.com/2026/05/03/pe7yJdf.png"],"datePublished":"2026-05-03T02:54:24.000Z","dateModified":"2026-12-06T09:57:11.966Z","author":{"@type":"Person","name":"dsjerry"},"publisher":{"@type":"Organization","name":"smalljerry aka dsjerry","logo":{"@type":"ImageObject","url":"https://smalljerry.cn/images/smalljerry-logo.svg"}},"description":"主流初始化方式有两种：官方脚手架（React Native CLI）和 Expo。Expo 是官方推荐方式，CLI 适合需要精确控制版本或深度集成原生模块的场景。"}</script><link rel="canonical" href="https://smalljerry.cn/2026/05/03/ReactNative%E5%88%9D%E5%A7%8B%E5%8C%96/"><link rel="icon" href="/images/smalljerry-favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-dark.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><script>var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "//hm.baidu.com/hm.js?4b1b8ea31347bc0c974b11aca38a6236";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();</script><!--!--><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><script data-ad-client="ca-pub-5233359657851046" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" async></script><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/darkreader/4.9.58/darkreader.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+<link rel="stylesheet" href="/css/aplayer.css">
+
+<link rel="stylesheet" href="/css/logo.css">
+
+<link rel="stylesheet" href="/css/theme-toggle.css">
+
+<link rel="stylesheet" href="/css/custom-shadow.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="smalljerry aka dsjerry" type="application/atom+xml">
+</head><body class="is-3-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a><a class="navbar-item" href="/ademo">示例</a></div><div class="navbar-end"><a class="navbar-item" title="切换主题" href="javascript:;" id="theme-toggle-button"><i class="fas fa-moon" id="theme-toggle-icon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="My GitHub" href="https://github.com/dsjerry"><i class="fab fa-github"></i></a><a class="navbar-item is-hidden-tablet catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-6-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="https://s41.ax1x.com/2026/05/03/pe7yJdf.png" alt="ReactNative初始化"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-05-03T02:54:24.000Z" title="5/3/2026, 10:54:24 AM">2026-05-03</time>发表</span><span class="level-item"><time dateTime="2026-12-06T09:57:11.966Z" title="12/6/2026, 5:57:11 PM">2026-12-06</time>更新</span><span class="level-item"><a class="link-muted" href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/">前端学习</a></span><span class="level-item">19 分钟读完 (大约2879个字)</span><span class="level-item" id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv">0</span>次访问</span></div></div><h1 class="title is-3 is-size-4-mobile">ReactNative初始化</h1><div class="content"><p>主流初始化方式有两种：官方脚手架（React Native CLI）和 Expo。Expo 是官方推荐方式，CLI 适合需要精确控制版本或深度集成原生模块的场景。</p>
+<span id="more"></span>
+
+<blockquote>
+<p>基于 React Native 0.76 &#x2F; Expo SDK 55，截至 2026 年 5 月。</p>
+</blockquote>
+<h1 id="两种方式对比"><a href="#两种方式对比" class="headerlink" title="两种方式对比"></a>两种方式对比</h1><table>
+<thead>
+<tr>
+<th>对比项</th>
+<th>React Native CLI</th>
+<th>Expo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初始化速度</td>
+<td>较慢</td>
+<td>快，聚焦 JS 层</td>
+</tr>
+<tr>
+<td>环境配置</td>
+<td>需手动配置 Android Studio</td>
+<td>Expo Go 扫码即用</td>
+</tr>
+<tr>
+<td>原生模块</td>
+<td>直接接入，无限制</td>
+<td>Expo SDK 封装，够用</td>
+</tr>
+<tr>
+<td>热更新&#x2F;预览</td>
+<td>需手动配置</td>
+<td>Expo Go 扫码即用</td>
+</tr>
+<tr>
+<td>项目体积</td>
+<td>较大</td>
+<td>较小</td>
+</tr>
+<tr>
+<td>版本控制</td>
+<td>可精确指定任意 RN 版本</td>
+<td>跟随 Expo SDK 版本</td>
+</tr>
+<tr>
+<td>自定义原生代码</td>
+<td>支持</td>
+<td>受限，需 <code>expo prebuild</code></td>
+</tr>
+</tbody></table>
+<h1 id="开发环境"><a href="#开发环境" class="headerlink" title="开发环境"></a>开发环境</h1><p>CLI 和 Expo 本地构建都需要原生开发环境，Expo Go 开发可跳过。</p>
+<ul>
+<li><strong>Node.js</strong> &gt;&#x3D; 22.11.0（nvm-windows 管理版本）</li>
+<li><strong>JDK 17</strong>（推荐 Microsoft OpenJDK 17：<code>winget install Microsoft.OpenJDK.17</code>）</li>
+<li><strong>Android Studio</strong> + SDK：参考<a target="_blank" rel="noopener" href="https://developer.android.com/studio">官方指南</a>，安装后配置 <code>ANDROID_HOME</code> 环境变量指向 SDK 目录（默认 <code>%LOCALAPPDATA%\Android\Sdk</code>），并将 <code>platform-tools</code> 加入 <code>Path</code></li>
+<li><strong>设备</strong>：真机开启 USB 调试，或用 AVD Manager 创建模拟器</li>
+</ul>
+<blockquote>
+<p>详细步骤参考 <a target="_blank" rel="noopener" href="https://docs.expo.dev/get-started/set-up-your-environment/?mode=development-build&buildEnv=local">Expo 官方环境初始化指南</a></p>
+</blockquote>
+<hr>
+<h1 id="方式一：React-Native-CLI"><a href="#方式一：React-Native-CLI" class="headerlink" title="方式一：React Native CLI"></a>方式一：React Native CLI</h1><h2 id="初始化与运行"><a href="#初始化与运行" class="headerlink" title="初始化与运行"></a>初始化与运行</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">npx react-native@latest init MyApp</span><br><span class="line">npx react-native@0.76.9 init MyApp --version 0.76.9  <span class="comment"># 指定版本</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>项目名不能以数字开头，不能含空格或连字符。Android 包名要求全小写，但项目名本身可用大驼峰（如 <code>MyApp</code>）。</p>
+</blockquote>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">npx react-native start      <span class="comment"># 新开终端</span></span><br><span class="line">npx react-native run-android</span><br></pre></td></tr></table></figure>
+
+<h1 id="方式二：Expo"><a href="#方式二：Expo" class="headerlink" title="方式二：Expo"></a>方式二：Expo</h1><h2 id="初始化"><a href="#初始化" class="headerlink" title="初始化"></a>初始化</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npx create-expo-app@latest --template default@sdk-55</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>当前是 SDK 55 过渡期，不带 <code>--template</code> 默认建 SDK 54 项目。计划用 Expo Go 的话就 SDK 54，否则用 <code>--template default@sdk-55</code> 建 SDK 55。</p>
+</blockquote>
+<p><code>app.config.ts</code> 最小示例：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> &#123;</span><br><span class="line">  <span class="attr">expo</span>: &#123;</span><br><span class="line">    <span class="attr">name</span>: <span class="string">&quot;MyApp&quot;</span>,</span><br><span class="line">    <span class="attr">slug</span>: <span class="string">&quot;my-app&quot;</span>,</span><br><span class="line">    <span class="attr">version</span>: <span class="string">&quot;1.0.0&quot;</span>,</span><br><span class="line">    <span class="attr">android</span>: &#123;</span><br><span class="line">      <span class="attr">package</span>: <span class="string">&quot;com.example.myapp&quot;</span>,</span><br><span class="line">      <span class="attr">versionCode</span>: <span class="number">1</span>,</span><br><span class="line">    &#125;,</span><br><span class="line">    <span class="attr">plugins</span>: [<span class="string">&quot;expo-location&quot;</span>, <span class="string">&quot;expo-image-picker&quot;</span>],</span><br><span class="line">  &#125;,</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h2 id="开发方式选择"><a href="#开发方式选择" class="headerlink" title="开发方式选择"></a>开发方式选择</h2><ul>
+<li><strong>Expo Go</strong>：学习和尝试用，扫码即用。但有些原生模块用不了，比如高德地图 SDK</li>
+<li><strong>Development Build</strong>：将应用打包成带 Expo 开发工具的独立 App，适合正式开发</li>
+</ul>
+<h2 id="Android-真机预览"><a href="#Android-真机预览" class="headerlink" title="Android 真机预览"></a>Android 真机预览</h2><p><strong>Expo Go</strong>：Google Play 安装后 <code>npx expo start</code> 扫码预览。</p>
+<p><strong>Development Build（EAS 云构建）</strong>：首次需 <code>eas login</code> + <code>eas build:configure</code>，然后 <code>eas build --platform android --profile development</code>，扫码安装。</p>
+<p><strong>Development Build（本地构建）</strong>：需要完整原生环境（同 CLI 环境配置），然后：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">npx expo install expo-dev-client</span><br><span class="line">npx expo run:android</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>如果 Android Studio 识别不了 JDK，建 <code>%USERPROFILE%\.gradle\gradle.properties</code> 加上 <code>java.home=C:\\Program Files\\Microsoft\\jdk-17</code>（路径根据实际安装调整），然后删掉项目里的 <code>.gradle</code> 目录重新打开。</p>
+</blockquote>
+<hr>
+<h1 id="打包与发布"><a href="#打包与发布" class="headerlink" title="打包与发布"></a>打包与发布</h1><h2 id="React-Native-CLI"><a href="#React-Native-CLI" class="headerlink" title="React Native CLI"></a>React Native CLI</h2><p><strong>签名配置（首次）：</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">keytool -genkeypair -v -storetype PKCS12 -keystore my-release-key.keystore -<span class="built_in">alias</span> my-key-alias -keyalg RSA -keysize 2048 -validity 10000</span><br></pre></td></tr></table></figure>
+
+<p>将生成的 <code>.keystore</code> 放到 <code>android/app/</code> 下，在 <code>android/app/build.gradle</code> 中配置：</p>
+<figure class="highlight gradle"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">android &#123;</span><br><span class="line">    signingConfigs &#123;</span><br><span class="line">        release &#123;</span><br><span class="line">            storeFile <span class="keyword">file</span>(<span class="string">&#x27;my-release-key.keystore&#x27;</span>)</span><br><span class="line">            storePassword <span class="string">&#x27;***&#x27;</span></span><br><span class="line">            keyAlias <span class="string">&#x27;my-key-alias&#x27;</span></span><br><span class="line">            keyPassword <span class="string">&#x27;***&#x27;</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    buildTypes &#123;</span><br><span class="line">        release &#123;</span><br><span class="line">            signingConfig signingConfigs.release</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>密码不要硬编码，建议放在 <code>android/gradle.properties</code> 中通过环境变量引用。</p>
+</blockquote>
+<p><strong>Android release 构建：</strong></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> android</span><br><span class="line">./gradlew assembleRelease</span><br><span class="line"><span class="comment"># 输出 app-release.apk 或 app-release.aab 在 android/app/build/outputs/</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>React Native CLI 没有热更新官方方案，需自行接入 CodePush 或其他方案。</p>
+</blockquote>
+<h2 id="Expo"><a href="#Expo" class="headerlink" title="Expo"></a>Expo</h2><blockquote>
+<p>Expo 可本地打包、EAS云端打包</p>
+</blockquote>
+<h3 id="构建类型"><a href="#构建类型" class="headerlink" title="构建类型"></a>构建类型</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>用途</th>
+<th>格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Development Build</strong></td>
+<td>团队内部预览，带 Expo 开发工具</td>
+<td>APK</td>
+</tr>
+<tr>
+<td><strong>Preview Build</strong></td>
+<td>内部分发，无需应用商店审核</td>
+<td>APK</td>
+</tr>
+<tr>
+<td><strong>Production Build</strong></td>
+<td>提交到 Google Play</td>
+<td>AAB</td>
+</tr>
+</tbody></table>
+<p>对应的 <code>eas.json</code> 配置：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;build&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;development&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;developmentClient&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;distribution&quot;</span><span class="punctuation">:</span> <span class="string">&quot;internal&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;preview&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;distribution&quot;</span><span class="punctuation">:</span> <span class="string">&quot;internal&quot;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;production&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;autoIncrement&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;submit&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;production&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;android&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">        <span class="attr">&quot;track&quot;</span><span class="punctuation">:</span> <span class="string">&quot;production&quot;</span></span><br><span class="line">      <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="本地构建"><a href="#本地构建" class="headerlink" title="本地构建"></a>本地构建</h3><p>首次运行 <code>npx expo run:android</code> 会触发 <code>prebuild</code>，生成 <code>android/</code> 原生目录，APK 自动安装到设备。</p>
+<blockquote>
+<p><strong><code>app.config.ts</code> 与 Gradle 配置的关系</strong>：<code>prebuild</code> 时，Expo 会读取 <code>app.config.ts</code>（或 <code>app.json</code>）中的配置，写入到原生工程文件中。例如 <code>android.package</code> → <code>android/app/build.gradle</code> 的 <code>applicationId</code>，<code>android.versionCode</code> → <code>defaultConfig.versionCode</code>，<code>plugins</code> 中声明的权限 → <code>AndroidManifest.xml</code>。<strong>手动改 gradle 文件会在下次 <code>prebuild</code> 时被覆盖</strong>，所以原生配置应尽量在 <code>app.config.ts</code> 里通过插件或 <code>extra</code> 字段管理，而不是直接改生成的文件。</p>
+<p><code>npx expo prebuild --clean</code> 会先删除 <code>android/</code> 目录再重新生成，所有手动修改都会丢失。</p>
+</blockquote>
+<p>Release 构建需要签名配置，首次会报错提示缺少签名文件，按提示用 keytool 生成后重试 <code>npx expo run:android --variant release</code>。</p>
+<blockquote>
+<p>如果接了需要本地编译的原生模块，需先 <code>npx expo install expo-dev-client</code>。</p>
+</blockquote>
+<blockquote>
+<p>Gradle 编译慢，EAS 提供远程缓存，配置方式参考<a target="_blank" rel="noopener" href="https://docs.expo.dev/build-reference/caching/">官方文档</a>。</p>
+</blockquote>
+<h3 id="EAS-云构建与发布"><a href="#EAS-云构建与发布" class="headerlink" title="EAS 云构建与发布"></a>EAS 云构建与发布</h3><p>EAS Build 在云端编译，不用本地配原生环境：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">eas build --platform android --profile preview      <span class="comment"># 内部分发，APK 可直接安装</span></span><br><span class="line">eas build --platform android --profile production     <span class="comment"># 上架，AAB</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>--auto-submit</code> 可把构建和提交合成一步。首次上架前需在 Google Play Console 创建应用、填隐私政策。</p>
+</blockquote>
+<h3 id="热更新"><a href="#热更新" class="headerlink" title="热更新"></a>热更新</h3><p>EAS Update 推送 JS bundle 更新，不需要重新打包 APK：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">eas update --auto</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>需要在 <code>eas.json</code> 中配置 <code>updates</code> 字段，并指定 <code>channel</code>（如 <code>production</code>、<code>staging</code>）。<code>--auto</code> 会自动检测变更并推送到对应通道。回滚通过 <code>eas update --revert</code> 实现。</p>
+</blockquote>
+<h4 id="Expo-Modules-预构建"><a href="#Expo-Modules-预构建" class="headerlink" title="Expo Modules 预构建"></a>Expo Modules 预构建</h4><p>Expo Modules API 默认预编译进构建产物，所以 Android 构建比 CLI 快。需要修改某个 Expo 原生模块源码时，在 <code>app.json</code> 中禁用预构建：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;expo&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;android&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;prebuildModules&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;expo-camera&quot;</span><span class="punctuation">,</span> <span class="string">&quot;expo-location&quot;</span><span class="punctuation">]</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="版本号管理"><a href="#版本号管理" class="headerlink" title="版本号管理"></a>版本号管理</h2><p><strong>CLI</strong>：在 <code>android/app/build.gradle</code> 的 <code>defaultConfig</code> 中设置：</p>
+<ul>
+<li><code>versionCode</code>：整数，每次发布递增，Google Play 用于判断是否为新版本</li>
+<li><code>versionName</code>：展示用字符串，如 <code>1.0.0</code></li>
+</ul>
+<p><strong>Expo</strong>：在 <code>app.config.ts</code> 中设置 <code>version</code>（对应 <code>versionName</code>）和 <code>android.versionCode</code>，<code>prebuild</code> 时写入 gradle。<code>eas.json</code> 中 <code>autoIncrement: true</code> 可让 EAS 每次构建自动递增 <code>versionCode</code>，不用手动改。</p>
+<h2 id="多环境配置"><a href="#多环境配置" class="headerlink" title="多环境配置"></a>多环境配置</h2><p><strong>CLI</strong>：用 Gradle <code>productFlavors</code> 区分环境（如 <code>dev</code>、<code>staging</code>、<code>production</code>），或用 <a target="_blank" rel="noopener" href="https://github.com/luggit/react-native-config">react-native-config</a> 库管理环境变量。</p>
+<p><strong>Expo</strong>：通过 <code>eas.json</code> 的 <code>profile</code> 区分环境，<code>app.config.ts</code> 中用 <code>extra</code> 字段传递环境变量，运行时通过 <code>Constants.expoConfig?.extra</code> 读取。构建时 <code>EAS_BUILD_PROFILE</code> 环境变量自动注入当前 profile 名，可在 <code>app.config.ts</code> 中动态读取以切换配置：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">const</span> profile = process.<span class="property">env</span>.<span class="property">EAS_BUILD_PROFILE</span> ?? <span class="string">&#x27;development&#x27;</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">default</span> &#123;</span><br><span class="line">  <span class="attr">expo</span>: &#123;</span><br><span class="line">    <span class="attr">extra</span>: &#123; profile, <span class="attr">apiBaseUrl</span>: profile === <span class="string">&#x27;production&#x27;</span> ? <span class="string">&#x27;https://api.prod.com&#x27;</span> : <span class="string">&#x27;https://api.dev.com&#x27;</span> &#125;,</span><br><span class="line">  &#125;,</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<h3 id="env-文件支持"><a href="#env-文件支持" class="headerlink" title=".env 文件支持"></a>.env 文件支持</h3><p>React Native 默认不读 <code>.env</code> 文件，<code>process.env</code> 只能访问构建时已存在的系统环境变量。</p>
+<h4 id="文件后缀约定"><a href="#文件后缀约定" class="headerlink" title="文件后缀约定"></a>文件后缀约定</h4><p>前端社区（Vite&#x2F;CRA）有一套 <code>.env</code> 后缀约定，但 <strong>RN 生态不会自动按后缀加载</strong>，需要工具配置：</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>用途</th>
+<th>是否提交 git</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>.env</code></td>
+<td>所有环境共享的默认值</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>.env.local</code></td>
+<td>本地覆盖，优先级最高</td>
+<td>❌</td>
+</tr>
+<tr>
+<td><code>.env.development</code></td>
+<td>开发环境专用</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>.env.production</code></td>
+<td>生产环境专用</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>Vite 会自动按 <code>NODE_ENV</code> 加载对应后缀文件并合并，RN 生态不会。下面两个工具都需要手动指定加载哪些文件。</p>
+</blockquote>
+<h4 id="CLI：react-native-config"><a href="#CLI：react-native-config" class="headerlink" title="CLI：react-native-config"></a>CLI：react-native-config</h4><p>编译时把 <code>.env</code> 内容注入 JS bundle。安装后在 <code>android/app/build.gradle</code> 中配置：</p>
+<figure class="highlight gradle"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">apply <span class="keyword">from</span>: <span class="keyword">project</span>(<span class="string">&#x27;:react-native-config&#x27;</span>).projectDir.getPath() + <span class="string">&quot;/dotenv.gradle&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>通过 <code>ENVFILE</code> 环境变量指定加载哪个文件，不自动合并多个：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ENVFILE=.env.staging <span class="built_in">cd</span> android &amp;&amp; ./gradlew assembleRelease</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>如果需要 <code>.env</code> + <code>.env.local</code> 合并效果，要自己写脚本拼接后再传给 <code>react-native-config</code>。</p>
+</blockquote>
+<h4 id="Expo：react-native-dotenv"><a href="#Expo：react-native-dotenv" class="headerlink" title="Expo：react-native-dotenv"></a>Expo：react-native-dotenv</h4><p>Babel 编译时将 <code>.env</code> 变量替换为字面量。支持 <code>path</code> 数组，<strong>按顺序加载，后面的覆盖前面的</strong>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">npm install -D react-native-dotenv</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight js"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// babel.config.js</span></span><br><span class="line"><span class="variable language_">module</span>.<span class="property">exports</span> = <span class="keyword">function</span> (<span class="params">api</span>) &#123;</span><br><span class="line">  api.<span class="title function_">cache</span>(<span class="literal">true</span>);</span><br><span class="line">  <span class="keyword">return</span> &#123;</span><br><span class="line">    <span class="attr">presets</span>: [<span class="string">&#x27;babel-preset-expo&#x27;</span>],</span><br><span class="line">    <span class="attr">plugins</span>: [</span><br><span class="line">      [<span class="string">&#x27;module:react-native-dotenv&#x27;</span>, &#123;</span><br><span class="line">        <span class="attr">moduleName</span>: <span class="string">&#x27;@env&#x27;</span>,</span><br><span class="line">        <span class="attr">path</span>: [<span class="string">&#x27;.env&#x27;</span>, <span class="string">&#x27;.env.local&#x27;</span>],  <span class="comment">// 先加载 .env，再用 .env.local 覆盖</span></span><br><span class="line">      &#125;],</span><br><span class="line">    ],</span><br><span class="line">  &#125;;</span><br><span class="line">&#125;;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> &#123; <span class="variable constant_">API_BASE_URL</span> &#125; <span class="keyword">from</span> <span class="string">&#x27;@env&#x27;</span>;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>两种方式的 <code>.env</code> 变量都是<strong>编译时注入</strong>，不是运行时读取。切换环境需要重新构建，不能靠改 <code>.env</code> 热切换。<code>.env*.local</code> 文件应加入 <code>.gitignore</code>，CI&#x2F;CD 中通过 Secrets 注入。</p>
+</blockquote>
+<h2 id="Debug-与-Release-共存"><a href="#Debug-与-Release-共存" class="headerlink" title="Debug 与 Release 共存"></a>Debug 与 Release 共存</h2><p>手机上已装 Release 版本时，USB 调试的 Debug 版本会因包名冲突覆盖安装。解决方法是给 Debug 构建加 <code>applicationIdSuffix</code>：</p>
+<p><strong>CLI</strong>：在 <code>android/app/build.gradle</code> 的 <code>buildTypes.debug</code> 中加 <code>applicationIdSuffix &quot;.debug&quot;</code>：</p>
+<figure class="highlight gradle"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">buildTypes &#123;</span><br><span class="line">    debug &#123;</span><br><span class="line">        applicationIdSuffix <span class="string">&quot;.debug&quot;</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>Debug 版包名变为 <code>com.example.myapp.debug</code>，与 Release 版互不干扰。</p>
+<p><strong>Expo</strong>：<code>prebuild</code> 生成的 gradle 默认已包含 <code>applicationIdSuffix &quot;.debug&quot;</code>，所以 Debug 和 Release 版本本身就不冲突。如果发现没有，写一个简单的 Config Plugin 在 <code>prebuild</code> 时注入上述 gradle 配置。</p>
+<blockquote>
+<p>加了 <code>applicationIdSuffix</code> 后，Debug 和 Release 的数据（SharedPreferences、数据库）是隔离的，互不影响。如果需要单独打一个 Debug APK 出来安装，CLI 用 <code>./gradlew assembleDebug</code>，Expo 用 <code>npx expo run:android</code>（默认就是 Debug）。</p>
+</blockquote>
+<hr>
+<h1 id="实战项目：gowherer"><a href="#实战项目：gowherer" class="headerlink" title="实战项目：gowherer"></a>实战项目：gowherer</h1><p>一个”记录行程轨迹”的应用，用 Expo SDK 55 + Expo Router 文件路由开发。</p>
+<h2 id="目录结构"><a href="#目录结构" class="headerlink" title="目录结构"></a>目录结构</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">gowherer/</span><br><span class="line">├── app/                    # Expo Router 路由（文件即页面）</span><br><span class="line">│   ├── _layout.tsx         # 根布局，配置主题和全局 providers</span><br><span class="line">│   ├── (tabs)/             # 标签页路由组</span><br><span class="line">│   │   ├── _layout.tsx     # 底部标签栏配置</span><br><span class="line">│   │   ├── index.tsx       # 行程记录主页面</span><br><span class="line">│   │   ├── explore.tsx     # 探索页</span><br><span class="line">│   │   └── settings.tsx    # 设置页</span><br><span class="line">│   ├── location-picker.tsx  # 高德地图选点页面</span><br><span class="line">│   ├── modal.tsx           # 模态弹窗</span><br><span class="line">│   └── licenses.tsx         # 开源协议页</span><br><span class="line">├── components/             # UI 组件</span><br><span class="line">├── hooks/                  # 自定义 Hook（业务逻辑封装）</span><br><span class="line">├── lib/                    # 工具模块（存储、i18n、日志等）</span><br><span class="line">├── types/                  # TypeScript 类型定义</span><br><span class="line">├── app.config.ts           # Expo 配置（平台参数、插件、权限）</span><br><span class="line">└── eas.json                # EAS Build 云构建配置</span><br></pre></td></tr></table></figure>
+
+<h2 id="路由映射"><a href="#路由映射" class="headerlink" title="路由映射"></a>路由映射</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">app/(tabs)/index.tsx      →  /              （首页，行程记录）</span><br><span class="line">app/(tabs)/explore.tsx    →  /explore       （探索）</span><br><span class="line">app/(tabs)/settings.tsx   →  /settings      （设置）</span><br><span class="line">app/location-picker.tsx   →  /location-picker（地图选点）</span><br></pre></td></tr></table></figure>
+
+<h2 id="CI-CD"><a href="#CI-CD" class="headerlink" title="CI&#x2F;CD"></a>CI&#x2F;CD</h2><p>配合 GitHub Actions 自动触发 EAS 构建，workflow 文件在 <code>.github/workflows/eas-build.yml</code>，手动触发（workflow_dispatch），可选择平台和 profile，构建完成后自动上传到 GitHub Release。完整配置请参考仓库源文件。</p>
+<hr>
+<h1 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h1><p><strong>Q：初始化报 <code>jest-haste-map</code> 或 <code>watchman</code> 错误？</strong></p>
+<p>A：Windows 用户可忽略 watchman 相关警告，建议用 WSL2 开发。</p>
+<p><strong>Q：Android 模拟器启动不了？</strong></p>
+<p>A：检查 <code>ANDROID_HOME</code> 是否指向正确目录（默认 <code>%LOCALAPPDATA%\Android\Sdk</code>）。</p>
+<p><strong>Q：高版本 JDK 导致构建失败？</strong></p>
+<p>A：React Native 推荐 JDK 17。不兼容的话，改 <code>android/gradle/wrapper/gradle-wrapper.properties</code> 里的 <code>distributionUrl</code> 升 Gradle 版本，或者降 JDK。</p>
+<p><strong>Q：Expo 项目想获得原生能力怎么办？</strong></p>
+<p>A：执行 <code>npx expo prebuild</code> 生成原生工程，代码不用动，但原生配置要手动维护。</p>
+</div><div class="article-licensing box"><div class="licensing-title"><p>ReactNative初始化</p><p><a href="https://smalljerry.cn/2026/05/03/ReactNative初始化/">https://smalljerry.cn/2026/05/03/ReactNative初始化/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>dsjerry</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-05-03</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/react-native/">react-native</a><a class="link-muted mr-2" rel="tag" href="/tags/react/">react</a><a class="link-muted mr-2" rel="tag" href="/tags/%E7%A7%BB%E5%8A%A8%E7%AB%AF/">移动端</a></div><div class="sharethis-inline-share-buttons"></div><script src="https://platform-api.sharethis.com/js/sharethis.js#property=600a73038bb33e00116e6fcd&amp;product=inline-share-buttons" defer></script></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-start"><a class="article-nav-prev level level-item link-muted" href="/2026/05/07/OpenLayers/"><i class="level-item fas fa-chevron-left"></i><span class="level-item">OpenLayers</span></a></div><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/04/25/MQTT%E7%89%A9%E8%81%94%E7%BD%91%E9%80%9A%E4%BF%A1/"><span class="level-item">MQTT物联网通信</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">评论</h3><script src="https://giscus.app/client.js" repo="dsjerry/dsjerry.github.io" data-repo="dsjerry/dsjerry.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyNDUzMzc4MDU=" data-category-id="DIC_kwDODp-Ozc4C7R_B" data-category="Announcements" data-mapping="title" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script></div></div></div><div class="column column-left is-4-tablet is-4-desktop is-3-widescreen  order-1"><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">分类</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><span class="level-start"><span class="level-item">人工智能</span></span><span class="level-end"><span class="level-item tag">6</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">前端学习</span></span><span class="level-end"><span class="level-item tag">38</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">后端学习</span></span><span class="level-end"><span class="level-item tag">15</span></span></a></li><li><a class="level is-mobile" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE/"><span class="level-start"><span class="level-item">软件配置</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/categories/%E9%83%A8%E7%BD%B2%E8%BF%90%E7%BB%B4/"><span class="level-start"><span class="level-item">部署运维</span></span><span class="level-end"><span class="level-item tag">12</span></span></a></li></ul></div></div></div><div class="card widget"><div class="card-content"><div class="menu"><h3 class="menu-label"><i class="fas fa-music"></i> 听听音乐</h3><div class="aplayer-widget" id="aplayer-widget"></div></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">链接</h3><ul class="menu-list"><li><a class="level is-mobile" href="https://dsjerry.lofter.com/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">lofter</span></span><span class="level-right"><span class="level-item tag">dsjerry.lofter.com</span></span></a></li><li><a class="level is-mobile" href="https://space.bilibili.com/85892062" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">bilibili</span></span><span class="level-right"><span class="level-item tag">space.bilibili.com</span></span></a></li><li><a class="level is-mobile" href="https://www.douyin.com/user/MS4wLjABAAAAk81CD3MQxJmSkUKmeATakVo8e-bc3NYFBcHLT3dGv24" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">douyin</span></span><span class="level-right"><span class="level-item tag">www.douyin.com</span></span></a></li><li><a class="level is-mobile" href="https://www.xiaohongshu.com/user/profile/5d367b660000000012015284" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">rednote</span></span><span class="level-right"><span class="level-item tag">www.xiaohongshu.com</span></span></a></li></ul></div></div></div><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">订阅更新</h3><form action="https://feedburner.google.com/fb/a/mailverify" method="post" target="popupwindow" onsubmit="window.open(&#039;https://feedburner.google.com/fb/a/mailverify?uri=smalljerry/fBtC&#039;,&#039;popupwindow&#039;,&#039;scrollbars=yes,width=550,height=520&#039;);return true"><input type="hidden" value="smalljerry/fBtC" name="uri"><input type="hidden" name="loc" value="en_US"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="订阅"></div></div><p class="help">By feedburner</p></form></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">最新文章</h3><article class="media"><figure class="media-left"><a class="image" href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><img src="https://aka.doubaocdn.com/s/hFP0NnHx0w" alt="模型量化"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-12-06T09:59:13.000Z">2026-12-06</time></p><p class="title"><a href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/">模型量化</a></p><p class="categories"><a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/nest-project-thumb.png" alt="NestJS工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-09-15T06:00:00.000Z">2026-09-15</time></p><p class="title"><a href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">NestJS工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/express-project-thumb.png" alt="Express工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T06:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">Express工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/"><img src="/images/express-base-thumb.png" alt="Express基础入门"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T02:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/">Express基础入门</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/"><img src="/images/uts-cover-thumb.png" alt="UTS插件使用"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-07-20T12:32:36.000Z">2026-07-20</time></p><p class="title"><a href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/">UTS插件使用</a></p><p class="categories"><a href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/">前端学习</a></p></div></article></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">标签</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/API/"><span class="tag">API</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Android/"><span class="tag">Android</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Electron/"><span class="tag">Electron</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Express/"><span class="tag">Express</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Linux/"><span class="tag">Linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/NestJS/"><span class="tag">NestJS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Node-js/"><span class="tag">Node.js</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Socket/"><span class="tag">Socket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TypeScript/"><span class="tag">TypeScript</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/WebSocket/"><span class="tag">WebSocket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/agent/"><span class="tag">agent</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ai/"><span class="tag">ai</span><span class="tag">6</span></a></div><div class="control"><a class="tags has-addons" href="/tags/apache/"><span class="tag">apache</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/css/"><span class="tag">css</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/docker/"><span class="tag">docker</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/expo/"><span class="tag">expo</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ftp/"><span class="tag">ftp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/git/"><span class="tag">git</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/github/"><span class="tag">github</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/js/"><span class="tag">js</span><span class="tag">11</span></a></div><div class="control"><a class="tags has-addons" href="/tags/linux/"><span class="tag">linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/llm/"><span class="tag">llm</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/mysql/"><span class="tag">mysql</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/nginx/"><span class="tag">nginx</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/node/"><span class="tag">node</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openclaw/"><span class="tag">openclaw</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openlayers/"><span class="tag">openlayers</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/php/"><span class="tag">php</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/python/"><span class="tag">python</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react/"><span class="tag">react</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react-native/"><span class="tag">react-native</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ts/"><span class="tag">ts</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uniapp/"><span class="tag">uniapp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uts/"><span class="tag">uts</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vscode/"><span class="tag">vscode</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vue/"><span class="tag">vue</span><span class="tag">10</span></a></div><div class="control"><a class="tags has-addons" href="/tags/webgis/"><span class="tag">webgis</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%AE%89%E5%8D%93/"><span class="tag">安卓</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/"><span class="tag">开发规范</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%89%93%E5%8C%85/"><span class="tag">打包</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%8E%A5%E5%8F%A3/"><span class="tag">接口</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/"><span class="tag">数据库</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%A1%8C%E9%9D%A2%E7%AB%AF/"><span class="tag">桌面端</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%B5%8B%E8%AF%95/"><span class="tag">测试</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/"><span class="tag">状态管理</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%94%BB%E5%9B%BE/"><span class="tag">画图</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%A7%BB%E5%8A%A8%E7%AB%AF/"><span class="tag">移动端</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%BB%84%E4%BB%B6/"><span class="tag">组件</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E8%B7%A8%E7%AB%AF/"><span class="tag">跨端</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E9%9A%8F%E7%AC%94/"><span class="tag">随笔</span><span class="tag">1</span></a></div></div></div></div></div><div class="card widget" data-type="adsense"><div class="card-content"><div class="menu"><h3 class="menu-label">广告</h3><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5233359657851046" data-ad-slot="1034023065" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div></div></div><div class="column-right-shadow is-hidden-widescreen is-sticky"></div></div><div class="column column-right is-4-tablet is-4-desktop is-3-widescreen is-hidden-touch is-hidden-desktop-only order-3 is-sticky"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="https://avatars.githubusercontent.com/u/53891546?v=4" alt="life is fantastic!🎆"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">life is fantastic!🎆</p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">文章</p><a href="/archives/"><p class="title">76</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">分类</p><a href="/categories/"><p class="title">5</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">标签</p><a href="/tags/"><p class="title">51</p></a></div></div></nav></div></div><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#两种方式对比"><span class="level-left"><span class="level-item">1</span><span class="level-item">两种方式对比</span></span></a></li><li><a class="level is-mobile" href="#开发环境"><span class="level-left"><span class="level-item">2</span><span class="level-item">开发环境</span></span></a></li><li><a class="level is-mobile" href="#方式一：React-Native-CLI"><span class="level-left"><span class="level-item">3</span><span class="level-item">方式一：React Native CLI</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#初始化与运行"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">初始化与运行</span></span></a></li></ul></li><li><a class="level is-mobile" href="#方式二：Expo"><span class="level-left"><span class="level-item">4</span><span class="level-item">方式二：Expo</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#初始化"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">初始化</span></span></a></li><li><a class="level is-mobile" href="#开发方式选择"><span class="level-left"><span class="level-item">4.2</span><span class="level-item">开发方式选择</span></span></a></li><li><a class="level is-mobile" href="#Android-真机预览"><span class="level-left"><span class="level-item">4.3</span><span class="level-item">Android 真机预览</span></span></a></li></ul></li><li><a class="level is-mobile" href="#打包与发布"><span class="level-left"><span class="level-item">5</span><span class="level-item">打包与发布</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#React-Native-CLI"><span class="level-left"><span class="level-item">5.1</span><span class="level-item">React Native CLI</span></span></a></li><li><a class="level is-mobile" href="#Expo"><span class="level-left"><span class="level-item">5.2</span><span class="level-item">Expo</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#构建类型"><span class="level-left"><span class="level-item">5.2.1</span><span class="level-item">构建类型</span></span></a></li><li><a class="level is-mobile" href="#本地构建"><span class="level-left"><span class="level-item">5.2.2</span><span class="level-item">本地构建</span></span></a></li><li><a class="level is-mobile" href="#EAS-云构建与发布"><span class="level-left"><span class="level-item">5.2.3</span><span class="level-item">EAS 云构建与发布</span></span></a></li><li><a class="level is-mobile" href="#热更新"><span class="level-left"><span class="level-item">5.2.4</span><span class="level-item">热更新</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#Expo-Modules-预构建"><span class="level-left"><span class="level-item">5.2.4.1</span><span class="level-item">Expo Modules 预构建</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#版本号管理"><span class="level-left"><span class="level-item">5.3</span><span class="level-item">版本号管理</span></span></a></li><li><a class="level is-mobile" href="#多环境配置"><span class="level-left"><span class="level-item">5.4</span><span class="level-item">多环境配置</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#env-文件支持"><span class="level-left"><span class="level-item">5.4.1</span><span class="level-item">.env 文件支持</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#文件后缀约定"><span class="level-left"><span class="level-item">5.4.1.1</span><span class="level-item">文件后缀约定</span></span></a></li><li><a class="level is-mobile" href="#CLI：react-native-config"><span class="level-left"><span class="level-item">5.4.1.2</span><span class="level-item">CLI：react-native-config</span></span></a></li><li><a class="level is-mobile" href="#Expo：react-native-dotenv"><span class="level-left"><span class="level-item">5.4.1.3</span><span class="level-item">Expo：react-native-dotenv</span></span></a></li></ul></li></ul></li><li><a class="level is-mobile" href="#Debug-与-Release-共存"><span class="level-left"><span class="level-item">5.5</span><span class="level-item">Debug 与 Release 共存</span></span></a></li></ul></li><li><a class="level is-mobile" href="#实战项目：gowherer"><span class="level-left"><span class="level-item">6</span><span class="level-item">实战项目：gowherer</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#目录结构"><span class="level-left"><span class="level-item">6.1</span><span class="level-item">目录结构</span></span></a></li><li><a class="level is-mobile" href="#路由映射"><span class="level-left"><span class="level-item">6.2</span><span class="level-item">路由映射</span></span></a></li><li><a class="level is-mobile" href="#CI-CD"><span class="level-left"><span class="level-item">6.3</span><span class="level-item">CI/CD</span></span></a></li></ul></li><li><a class="level is-mobile" href="#常见问题"><span class="level-left"><span class="level-item">7</span><span class="level-item">常见问题</span></span></a></li></ul></div></div><style>#toc .menu-list > li > a.is-active + .menu-list { display: block; }#toc .menu-list > li > a + .menu-list { display: none; }</style><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a><p class="is-size-7"><span>&copy; 2026 dsjerry</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a><br><span id="busuanzi_container_site_uv">共<span id="busuanzi_value_site_uv">0</span>个访客</span><br><br><a target="_blank" rel="noopener" href="http://beian.miit.gov.cn">粤ICP备20067843号</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Attribution 4.0 International" href="https://creativecommons.org/licenses/by/4.0/"><i class="fab fa-creative-commons-by"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-cn");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js" defer></script><script>window.addEventListener("load", () => {
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        content: {
+          message: "此网站使用Cookie来改善您的体验。",
+          dismiss: "知道了！",
+          allow: "允许使用Cookie",
+          deny: "拒绝",
+          link: "了解更多",
+          policy: "Cookie政策",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      });
+    });</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script><!-- hexo injector body_end start -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    mermaid.initialize({"startOnLoad":true});
+  });
+</script>
+
+<script src="/js/logo.js"></script>
+<!-- hexo injector body_end end --></body></html>

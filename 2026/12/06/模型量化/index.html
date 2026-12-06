@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta><title>模型量化 - smalljerry aka dsjerry</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="dsjerry&#039;s blog"><meta name="msapplication-TileImage" content="/images/smalljerry-favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dsjerry&#039;s blog"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="基础知识了解：用更少的比特近似表示模型的权重与激活值，换取显存占用和推理速度。"><meta property="og:type" content="blog"><meta property="og:title" content="模型量化"><meta property="og:url" content="https://smalljerry.cn/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><meta property="og:site_name" content="smalljerry aka dsjerry"><meta property="og:description" content="基础知识了解：用更少的比特近似表示模型的权重与激活值，换取显存占用和推理速度。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://aka.doubaocdn.com/s/TCIDJdxfvs"><meta property="article:published_time" content="2026-12-06T09:59:13.000Z"><meta property="article:modified_time" content="2026-12-06T13:46:22.149Z"><meta property="article:author" content="dsjerry"><meta property="article:tag" content="ai"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://aka.doubaocdn.com/s/TCIDJdxfvs"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://smalljerry.cn/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"},"headline":"模型量化","image":[],"datePublished":"2026-12-06T09:59:13.000Z","dateModified":"2026-12-06T13:46:22.149Z","author":{"@type":"Person","name":"dsjerry"},"publisher":{"@type":"Organization","name":"smalljerry aka dsjerry","logo":{"@type":"ImageObject","url":"https://smalljerry.cn/images/smalljerry-logo.svg"}},"description":"基础知识了解：用更少的比特近似表示模型的权重与激活值，换取显存占用和推理速度。"}</script><link rel="canonical" href="https://smalljerry.cn/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><link rel="icon" href="/images/smalljerry-favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-dark.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><script>var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "//hm.baidu.com/hm.js?4b1b8ea31347bc0c974b11aca38a6236";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();</script><!--!--><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><script data-ad-client="ca-pub-5233359657851046" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" async></script><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/darkreader/4.9.58/darkreader.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+<link rel="stylesheet" href="/css/aplayer.css">
+
+<link rel="stylesheet" href="/css/logo.css">
+
+<link rel="stylesheet" href="/css/theme-toggle.css">
+
+<link rel="stylesheet" href="/css/custom-shadow.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="smalljerry aka dsjerry" type="application/atom+xml">
+</head><body class="is-3-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a><a class="navbar-item" href="/ademo">示例</a></div><div class="navbar-end"><a class="navbar-item" title="切换主题" href="javascript:;" id="theme-toggle-button"><i class="fas fa-moon" id="theme-toggle-icon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="My GitHub" href="https://github.com/dsjerry"><i class="fab fa-github"></i></a><a class="navbar-item is-hidden-tablet catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-6-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="https://aka.doubaocdn.com/s/TCIDJdxfvs" alt="模型量化"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-12-06T09:59:13.000Z" title="12/6/2026, 5:59:13 PM">2026-12-06</time>发表</span><span class="level-item"><time dateTime="2026-12-06T13:46:22.149Z" title="12/6/2026, 9:46:22 PM">2026-12-06</time>更新</span><span class="level-item"><a class="link-muted" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></span><span class="level-item">16 分钟读完 (大约2410个字)</span><span class="level-item" id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv">0</span>次访问</span></div></div><h1 class="title is-3 is-size-4-mobile">模型量化</h1><div class="content"><p>基础知识了解：用更少的比特近似表示模型的权重与激活值，换取显存占用和推理速度。</p>
+<span id="more"></span>
+
+<p>量化的本质只有一句话：<strong>用更少的比特数近似表示模型的权重（以及可选的激活值），换取更小的显存占用和更快的推理速度，代价是一点精度损失。</strong></p>
+<p>情景：本地部署模型时，一方面看算力，一方面看显存能否装下。7B 模型用 FP16 存权重就要 14GB，还没算 KV cache。16GB 显存的卡想跑 14B 甚至 30B，不量化基本跑不动。</p>
+<h2 id="概念速查"><a href="#概念速查" class="headerlink" title="概念速查"></a>概念速查</h2><h3 id="模型相关"><a href="#模型相关" class="headerlink" title="模型相关"></a>模型相关</h3><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>参数</td>
+<td>模型里可被训练调整的数字，7B 即 70 亿个</td>
+</tr>
+<tr>
+<td>权重</td>
+<td>参数的主体，训练完固定不变，相当于”长期记忆”</td>
+</tr>
+<tr>
+<td>激活值</td>
+<td>数据流经网络时每层现算的中间结果，相当于”当下的思考”</td>
+</tr>
+<tr>
+<td>前向传播</td>
+<td>输入文本 → 逐层计算 → 输出下一个词，这一趟计算</td>
+</tr>
+<tr>
+<td>推理</td>
+<td>训练完成后实际使用的阶段，只做计算不改权重</td>
+</tr>
+<tr>
+<td>张量</td>
+<td>多维数组，权重就是一堆张量</td>
+</tr>
+<tr>
+<td>通道</td>
+<td>张量按输出维度切出来的一条</td>
+</tr>
+<tr>
+<td>MoE</td>
+<td>模型内部分成多个子网络，每次只调用少数几个</td>
+</tr>
+</tbody></table>
+<h3 id="数值相关"><a href="#数值相关" class="headerlink" title="数值相关"></a>数值相关</h3><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>比特 &#x2F; 字节</td>
+<td>比特是最小单位（0 或 1），8 比特 &#x3D; 1 字节</td>
+</tr>
+<tr>
+<td>FP32</td>
+<td>32 比特浮点数，精度高、占空间大</td>
+</tr>
+<tr>
+<td>FP16</td>
+<td>16 比特浮点数，空间减半</td>
+</tr>
+<tr>
+<td>BF16</td>
+<td>也是 16 比特，指数位更多，表示范围大、精度略低，训练常用</td>
+</tr>
+<tr>
+<td>INT8</td>
+<td>8 比特整数，只能表示 -128 到 127 共 256 个值</td>
+</tr>
+<tr>
+<td>INT4</td>
+<td>4 比特整数，只有 16 个值</td>
+</tr>
+<tr>
+<td>量化</td>
+<td>浮点数映射到整数的过程</td>
+</tr>
+<tr>
+<td>反量化</td>
+<td>整数乘回 scale，还原成近似浮点</td>
+</tr>
+<tr>
+<td>缩放系数 scale</td>
+<td>浮点换算成整数的比例</td>
+</tr>
+<tr>
+<td>零点 zero point</td>
+<td>非对称量化的偏移量</td>
+</tr>
+<tr>
+<td>舍入 round</td>
+<td>丢弃小数位，量化误差的主要来源</td>
+</tr>
+<tr>
+<td>离群值</td>
+<td>明显偏离整体的极端数值，会撑大 scale</td>
+</tr>
+</tbody></table>
+<h3 id="运行时相关"><a href="#运行时相关" class="headerlink" title="运行时相关"></a>运行时相关</h3><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>显存</td>
+<td>显卡上供计算使用的内存，容量是硬上限</td>
+</tr>
+<tr>
+<td>token</td>
+<td>模型处理文本的最小片段，一个汉字约 1~2 个</td>
+</tr>
+<tr>
+<td>上下文长度</td>
+<td>模型一次能记住多少 token</td>
+</tr>
+<tr>
+<td>KV cache</td>
+<td>缓存已算过的中间结果，避免重复计算，随对话线性增长</td>
+</tr>
+<tr>
+<td>访存</td>
+<td>从显存读取数据，数据量大时速度会卡在这里</td>
+</tr>
+</tbody></table>
+<h3 id="工程相关"><a href="#工程相关" class="headerlink" title="工程相关"></a>工程相关</h3><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>校准数据</td>
+<td>量化前用来统计数值分布的一小批文本，不参与训练</td>
+</tr>
+<tr>
+<td>PTQ</td>
+<td>训练后量化，训完直接压</td>
+</tr>
+<tr>
+<td>QAT</td>
+<td>量化感知训练，训练时就模拟量化误差</td>
+</tr>
+<tr>
+<td>group_size</td>
+<td>分组量化时每多少个权重共用一个 scale</td>
+</tr>
+<tr>
+<td>GGUF &#x2F; GPTQ &#x2F; AWQ</td>
+<td>三种常见量化方案与其文件格式</td>
+</tr>
+</tbody></table>
+<h2 id="量化的目的"><a href="#量化的目的" class="headerlink" title="量化的目的"></a>量化的目的</h2><p>显存占用大致由三块构成：</p>
+<ul>
+<li><strong>权重</strong>：参数量 × 每个参数的字节数</li>
+<li><strong>KV cache</strong>：跟上下文长度、并发数强相关</li>
+<li><strong>运行时开销</strong>：框架缓冲、激活值、CUDA context 等，通常 1-2GB</li>
+</ul>
+<p>权重的部分最直观。同一个 7B 模型：</p>
+<table>
+<thead>
+<tr>
+<th>精度</th>
+<th>每个参数</th>
+<th>7B 权重占用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>FP32</td>
+<td>4 字节</td>
+<td>28GB</td>
+</tr>
+<tr>
+<td>FP16 &#x2F; BF16</td>
+<td>2 字节</td>
+<td>14GB</td>
+</tr>
+<tr>
+<td>INT8</td>
+<td>1 字节</td>
+<td>约 7GB</td>
+</tr>
+<tr>
+<td>INT4</td>
+<td>0.5 字节</td>
+<td>约 3.5GB</td>
+</tr>
+</tbody></table>
+<p>算法很直接：70 亿 × 2 字节 &#x3D; 140 亿字节 ≈ 14GB。</p>
+<p><img src="/images/quant-memory.png" alt="不同精度的显存占用"></p>
+<p>INT4 的实际文件 4GB 出头，因为除了权重还要存缩放系数等元数据。</p>
+<blockquote>
+<p>KV cache 容易被低估：7B 模型在 FP16 下每 token 约 0.5MB，8K 上下文累计约 4GB，32K 就到 16GB，比权重本身还大。</p>
+</blockquote>
+<p>所以量化省的是权重，<strong>KV cache 不会跟着变小</strong>，除非单独做缓存量化。长上下文场景里，权重量化的收益会被稀释。</p>
+<h2 id="量化原理"><a href="#量化原理" class="headerlink" title="量化原理"></a>量化原理</h2><p>整个流程不长：</p>
+<pre><code class="highlight mermaid">flowchart TD
+    A[&quot;FP32 训练好的权重&quot;] --&gt; B[&quot;用校准数据跑一遍&quot;]
+    B --&gt; C[&quot;统计分布，算出 scale&quot;]
+    C --&gt; D[&quot;权重转成 INT4&quot;]
+    D --&gt; E[&quot;部署，显存占用下降&quot;]
+    E --&gt; F[&quot;计算时反量化&quot;]</code></pre>
+
+<h3 id="对称量化"><a href="#对称量化" class="headerlink" title="对称量化"></a>对称量化</h3><p>FP16 有六万多种取值，INT8 只有 256 个。量化就是给这些数值找 256 个代表。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">q = round(x / scale)</span><br><span class="line">x ≈ scale × q</span><br></pre></td></tr></table></figure>
+
+<p>scale 一般取 <code>max(|x|) / 127</code>，把绝对值最大的那个映射到 127，其余按同一比例压缩。</p>
+<h3 id="非对称量化"><a href="#非对称量化" class="headerlink" title="非对称量化"></a>非对称量化</h3><p>分布不以零为中心时（比如 ReLU 之后全是非负），对称量化会浪费一半整数区间。引入零点解决：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">x ≈ scale × (q - zp)</span><br></pre></td></tr></table></figure>
+
+<p><img src="/images/quant-mapping.png" alt="对称量化与非对称量化"></p>
+<p>GPTQ、AWQ、GGUF 的区别不在这个公式，而在于 scale 怎么算、作用范围多大、误差怎么补。</p>
+<h3 id="误差来源"><a href="#误差来源" class="headerlink" title="误差来源"></a>误差来源</h3><p>误差只有一处：round 丢掉小数。</p>
+<p>scale 取 0.1 时，原始值 3.14 算出 31.4，取整成 31，还原后是 3.1，误差 0.04。范围越宽，scale 越大，格点越稀，误差越大。</p>
+<p>由此得到量化的一条原则：<strong>让数值集中，别让极端值把 scale 撑大</strong>。</p>
+<h2 id="量化粒度"><a href="#量化粒度" class="headerlink" title="量化粒度"></a>量化粒度</h2><p>同样压到 4 比特，共用 scale 的范围不同，效果差很多。</p>
+<table>
+<thead>
+<tr>
+<th>粒度</th>
+<th>共用范围</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>per-tensor</td>
+<td>整个张量</td>
+<td>开销最小，一个离群值拖垮全部</td>
+</tr>
+<tr>
+<td>per-channel</td>
+<td>每个输出通道</td>
+<td>精度与开销均衡，常用下限</td>
+</tr>
+<tr>
+<td>per-group</td>
+<td>每 N 个权重</td>
+<td>精度最好，GPTQ 默认 N&#x3D;128</td>
+</tr>
+</tbody></table>
+<p><img src="/images/quant-granularity.png" alt="三种量化粒度"></p>
+<p>粒度越细精度越好，但要额外存 scale，反量化时也要多读一遍。group_size 从 128 降到 32，精度收益已经很小，代价却是实打实的。</p>
+<h2 id="PTQ-与-QAT"><a href="#PTQ-与-QAT" class="headerlink" title="PTQ 与 QAT"></a>PTQ 与 QAT</h2><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>做法</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PTQ</td>
+<td>训完拿几百条校准数据跑一遍，统计分布定 scale</td>
+<td>几十分钟</td>
+</tr>
+<tr>
+<td>QAT</td>
+<td>训练阶段就模拟舍入误差，让模型适应低精度</td>
+<td>重新训练</td>
+</tr>
+</tbody></table>
+<p>GPTQ、AWQ、GGUF 全部属于 PTQ。QAT 效果更好但成本高出一个量级，主要用于厂商侧和端侧极致压缩。</p>
+<h2 id="W4A16-怎么读"><a href="#W4A16-怎么读" class="headerlink" title="W4A16 怎么读"></a>W4A16 怎么读</h2><ul>
+<li><strong>W</strong> &#x3D; Weight，权重</li>
+<li><strong>A</strong> &#x3D; Activation，激活值</li>
+<li>数字 &#x3D; 比特数</li>
+</ul>
+<p><code>W4A16</code> 即权重 4 比特、激活值保持 16 比特。</p>
+<p>为什么不是 W4A4？因为<strong>激活值比权重难压</strong>。激活里离群值多，某些通道的数值能差几十倍；权重是训练完固定的统计量，分布温和得多。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>组合</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPTQ &#x2F; AWQ &#x2F; GGUF</td>
+<td>W4A16、W8A16</td>
+<td>只压权重</td>
+</tr>
+<tr>
+<td>SmoothQuant</td>
+<td>W8A8</td>
+<td>把激活的量化难度转移到权重，服务端用</td>
+</tr>
+<tr>
+<td>FP8</td>
+<td>8 比特浮点</td>
+<td>保留指数位，范围优于 INT8，新卡原生支持</td>
+</tr>
+</tbody></table>
+<h2 id="主流方案"><a href="#主流方案" class="headerlink" title="主流方案"></a>主流方案</h2><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>思路</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPTQ</td>
+<td>二阶信息逐层量化，用校准数据补偿误差</td>
+<td>生态成熟、资源多，量化本身慢</td>
+</tr>
+<tr>
+<td>AWQ</td>
+<td>保护约 1% 的显著通道，其余激进压缩</td>
+<td>指令模型更稳，速度快</td>
+</tr>
+<tr>
+<td>GGUF</td>
+<td>llama.cpp 的文件格式，内含多种量化类型</td>
+<td>CPU &#x2F; 混合推理，Ollama、LM Studio</td>
+</tr>
+<tr>
+<td>NF4</td>
+<td>正态分布假设 + 分位数量化</td>
+<td>QLoRA 微调</td>
+</tr>
+</tbody></table>
+<p><code>Q4_K_M</code> 是 GGUF 里的均衡档：4 比特权重、分组量化，关键层保留更高精度。7B 体积约 4GB 出头，日常使用几乎感觉不到损失。</p>
+<blockquote>
+<p>GGUF 不是算法，是格式。里面的 Q4_K_M、Q5_K_M、Q8_0 才是具体的量化类型。</p>
+</blockquote>
+<p>GGUF 的常见档位（7B 模型实测体积）：</p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>实际比特</th>
+<th>体积</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q2_K</td>
+<td>约 2.6</td>
+<td>2.7GB</td>
+<td>体积最小，质量损失明显</td>
+</tr>
+<tr>
+<td>Q4_K_M</td>
+<td>约 4.8</td>
+<td>4.1GB</td>
+<td>均衡档，通用首选</td>
+</tr>
+<tr>
+<td>Q5_K_M</td>
+<td>约 5.7</td>
+<td>4.8GB</td>
+<td>质量更稳，显存够就选它</td>
+</tr>
+<tr>
+<td>Q8_0</td>
+<td>8</td>
+<td>7.2GB</td>
+<td>接近原版，性价比低</td>
+</tr>
+</tbody></table>
+<p>用 Ollama 拉取时直接指定档位：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ollama run qwen2.5:7b-instruct-q4_K_M</span><br></pre></td></tr></table></figure>
+
+<h2 id="什么情况-4-比特不够用"><a href="#什么情况-4-比特不够用" class="headerlink" title="什么情况 4 比特不够用"></a>什么情况 4 比特不够用</h2><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>对话、写作、翻译，7B 以上</td>
+<td>Q4_K_M 或 AWQ 足够</td>
+</tr>
+<tr>
+<td>4B 以下小模型</td>
+<td>Q5 &#x2F; Q6，参数少冗余少，压狠了掉得明显</td>
+</tr>
+<tr>
+<td>代码、数学</td>
+<td>抬到 5~6 比特，符号推理对误差敏感</td>
+</tr>
+<tr>
+<td>长链推理</td>
+<td>误差会累积，多步之后可能整条链跑偏</td>
+</tr>
+<tr>
+<td>MoE 模型</td>
+<td>按总参数量算显存，不按激活参数</td>
+</tr>
+</tbody></table>
+<p>MoE 这条单独说。部署时所有专家都要驻留显存，<strong>显存按总参数量算</strong>。Mixtral 8×7B 每次只调 2 个专家，激活参数 13B，但 47B 总参数在 4 比特下仍要 24GB。</p>
+<p>而且使用频率低的专家在校准数据里出现得少，统计不准，量化时更容易受损。这类模型优先选 AWQ。</p>
+<h2 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h2><ol>
+<li>量化省权重，<strong>不省 KV cache</strong></li>
+<li>核心是 scale 和零点，方案差异在粒度、校准、误差补偿</li>
+<li>W4A4 难在激活离群值，所以主流是 W4A16</li>
+<li>本地部署优先 GGUF（Q4_K_M），要质量用 AWQ，微调用 NF4</li>
+<li>4 比特是均衡档，不是默认档；小模型和数理任务往上抬</li>
+</ol>
+<hr>
+<p>整体示意图，浏览器支持的话会动，不支持则显示首帧：</p>
+<p><img src="/images/quant-animation.svg" alt="量化总览"></p>
+</div><div class="article-licensing box"><div class="licensing-title"><p>模型量化</p><p><a href="https://smalljerry.cn/2026/12/06/模型量化/">https://smalljerry.cn/2026/12/06/模型量化/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>dsjerry</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-06</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/ai/">ai</a></div><div class="sharethis-inline-share-buttons"></div><script src="https://platform-api.sharethis.com/js/sharethis.js#property=600a73038bb33e00116e6fcd&amp;product=inline-share-buttons" defer></script></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><span class="level-item">NestJS工程化手册</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">评论</h3><script src="https://giscus.app/client.js" repo="dsjerry/dsjerry.github.io" data-repo="dsjerry/dsjerry.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyNDUzMzc4MDU=" data-category-id="DIC_kwDODp-Ozc4C7R_B" data-category="Announcements" data-mapping="title" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script></div></div></div><div class="column column-left is-4-tablet is-4-desktop is-3-widescreen  order-1"><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">分类</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><span class="level-start"><span class="level-item">人工智能</span></span><span class="level-end"><span class="level-item tag">6</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">前端学习</span></span><span class="level-end"><span class="level-item tag">38</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">后端学习</span></span><span class="level-end"><span class="level-item tag">15</span></span></a></li><li><a class="level is-mobile" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE/"><span class="level-start"><span class="level-item">软件配置</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/categories/%E9%83%A8%E7%BD%B2%E8%BF%90%E7%BB%B4/"><span class="level-start"><span class="level-item">部署运维</span></span><span class="level-end"><span class="level-item tag">12</span></span></a></li></ul></div></div></div><div class="card widget"><div class="card-content"><div class="menu"><h3 class="menu-label"><i class="fas fa-music"></i> 听听音乐</h3><div class="aplayer-widget" id="aplayer-widget"></div></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">链接</h3><ul class="menu-list"><li><a class="level is-mobile" href="https://dsjerry.lofter.com/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">lofter</span></span><span class="level-right"><span class="level-item tag">dsjerry.lofter.com</span></span></a></li><li><a class="level is-mobile" href="https://space.bilibili.com/85892062" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">bilibili</span></span><span class="level-right"><span class="level-item tag">space.bilibili.com</span></span></a></li><li><a class="level is-mobile" href="https://www.douyin.com/user/MS4wLjABAAAAk81CD3MQxJmSkUKmeATakVo8e-bc3NYFBcHLT3dGv24" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">douyin</span></span><span class="level-right"><span class="level-item tag">www.douyin.com</span></span></a></li><li><a class="level is-mobile" href="https://www.xiaohongshu.com/user/profile/5d367b660000000012015284" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">rednote</span></span><span class="level-right"><span class="level-item tag">www.xiaohongshu.com</span></span></a></li></ul></div></div></div><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">订阅更新</h3><form action="https://feedburner.google.com/fb/a/mailverify" method="post" target="popupwindow" onsubmit="window.open(&#039;https://feedburner.google.com/fb/a/mailverify?uri=smalljerry/fBtC&#039;,&#039;popupwindow&#039;,&#039;scrollbars=yes,width=550,height=520&#039;);return true"><input type="hidden" value="smalljerry/fBtC" name="uri"><input type="hidden" name="loc" value="en_US"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="订阅"></div></div><p class="help">By feedburner</p></form></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">最新文章</h3><article class="media"><figure class="media-left"><a class="image" href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><img src="https://aka.doubaocdn.com/s/hFP0NnHx0w" alt="模型量化"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-12-06T09:59:13.000Z">2026-12-06</time></p><p class="title"><a href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/">模型量化</a></p><p class="categories"><a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/nest-project-thumb.png" alt="NestJS工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-09-15T06:00:00.000Z">2026-09-15</time></p><p class="title"><a href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">NestJS工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/express-project-thumb.png" alt="Express工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T06:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">Express工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/"><img src="/images/express-base-thumb.png" alt="Express基础入门"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T02:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/">Express基础入门</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/"><img src="/images/uts-cover-thumb.png" alt="UTS插件使用"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-07-20T12:32:36.000Z">2026-07-20</time></p><p class="title"><a href="/2026/07/20/UTS%E6%8F%92%E4%BB%B6%E4%BD%BF%E7%94%A8/">UTS插件使用</a></p><p class="categories"><a href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/">前端学习</a></p></div></article></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">标签</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/API/"><span class="tag">API</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Android/"><span class="tag">Android</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Electron/"><span class="tag">Electron</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Express/"><span class="tag">Express</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Linux/"><span class="tag">Linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/NestJS/"><span class="tag">NestJS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Node-js/"><span class="tag">Node.js</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Socket/"><span class="tag">Socket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TypeScript/"><span class="tag">TypeScript</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/WebSocket/"><span class="tag">WebSocket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/agent/"><span class="tag">agent</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ai/"><span class="tag">ai</span><span class="tag">6</span></a></div><div class="control"><a class="tags has-addons" href="/tags/apache/"><span class="tag">apache</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/css/"><span class="tag">css</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/docker/"><span class="tag">docker</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/expo/"><span class="tag">expo</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ftp/"><span class="tag">ftp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/git/"><span class="tag">git</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/github/"><span class="tag">github</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/js/"><span class="tag">js</span><span class="tag">11</span></a></div><div class="control"><a class="tags has-addons" href="/tags/linux/"><span class="tag">linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/llm/"><span class="tag">llm</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/mysql/"><span class="tag">mysql</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/nginx/"><span class="tag">nginx</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/node/"><span class="tag">node</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openclaw/"><span class="tag">openclaw</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openlayers/"><span class="tag">openlayers</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/php/"><span class="tag">php</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/python/"><span class="tag">python</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react/"><span class="tag">react</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react-native/"><span class="tag">react-native</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ts/"><span class="tag">ts</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uniapp/"><span class="tag">uniapp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uts/"><span class="tag">uts</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vscode/"><span class="tag">vscode</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vue/"><span class="tag">vue</span><span class="tag">10</span></a></div><div class="control"><a class="tags has-addons" href="/tags/webgis/"><span class="tag">webgis</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%AE%89%E5%8D%93/"><span class="tag">安卓</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/"><span class="tag">开发规范</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%89%93%E5%8C%85/"><span class="tag">打包</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%8E%A5%E5%8F%A3/"><span class="tag">接口</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/"><span class="tag">数据库</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%A1%8C%E9%9D%A2%E7%AB%AF/"><span class="tag">桌面端</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%B5%8B%E8%AF%95/"><span class="tag">测试</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/"><span class="tag">状态管理</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%94%BB%E5%9B%BE/"><span class="tag">画图</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%A7%BB%E5%8A%A8%E7%AB%AF/"><span class="tag">移动端</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%BB%84%E4%BB%B6/"><span class="tag">组件</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E8%B7%A8%E7%AB%AF/"><span class="tag">跨端</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E9%9A%8F%E7%AC%94/"><span class="tag">随笔</span><span class="tag">1</span></a></div></div></div></div></div><div class="card widget" data-type="adsense"><div class="card-content"><div class="menu"><h3 class="menu-label">广告</h3><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5233359657851046" data-ad-slot="1034023065" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div></div></div><div class="column-right-shadow is-hidden-widescreen is-sticky"></div></div><div class="column column-right is-4-tablet is-4-desktop is-3-widescreen is-hidden-touch is-hidden-desktop-only order-3 is-sticky"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="https://avatars.githubusercontent.com/u/53891546?v=4" alt="life is fantastic!🎆"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">life is fantastic!🎆</p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">文章</p><a href="/archives/"><p class="title">76</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">分类</p><a href="/categories/"><p class="title">5</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">标签</p><a href="/tags/"><p class="title">51</p></a></div></div></nav></div></div><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#概念速查"><span class="level-left"><span class="level-item">1</span><span class="level-item">概念速查</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#模型相关"><span class="level-left"><span class="level-item">1.1</span><span class="level-item">模型相关</span></span></a></li><li><a class="level is-mobile" href="#数值相关"><span class="level-left"><span class="level-item">1.2</span><span class="level-item">数值相关</span></span></a></li><li><a class="level is-mobile" href="#运行时相关"><span class="level-left"><span class="level-item">1.3</span><span class="level-item">运行时相关</span></span></a></li><li><a class="level is-mobile" href="#工程相关"><span class="level-left"><span class="level-item">1.4</span><span class="level-item">工程相关</span></span></a></li></ul></li><li><a class="level is-mobile" href="#量化的目的"><span class="level-left"><span class="level-item">2</span><span class="level-item">量化的目的</span></span></a></li><li><a class="level is-mobile" href="#量化原理"><span class="level-left"><span class="level-item">3</span><span class="level-item">量化原理</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#对称量化"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">对称量化</span></span></a></li><li><a class="level is-mobile" href="#非对称量化"><span class="level-left"><span class="level-item">3.2</span><span class="level-item">非对称量化</span></span></a></li><li><a class="level is-mobile" href="#误差来源"><span class="level-left"><span class="level-item">3.3</span><span class="level-item">误差来源</span></span></a></li></ul></li><li><a class="level is-mobile" href="#量化粒度"><span class="level-left"><span class="level-item">4</span><span class="level-item">量化粒度</span></span></a></li><li><a class="level is-mobile" href="#PTQ-与-QAT"><span class="level-left"><span class="level-item">5</span><span class="level-item">PTQ 与 QAT</span></span></a></li><li><a class="level is-mobile" href="#W4A16-怎么读"><span class="level-left"><span class="level-item">6</span><span class="level-item">W4A16 怎么读</span></span></a></li><li><a class="level is-mobile" href="#主流方案"><span class="level-left"><span class="level-item">7</span><span class="level-item">主流方案</span></span></a></li><li><a class="level is-mobile" href="#什么情况-4-比特不够用"><span class="level-left"><span class="level-item">8</span><span class="level-item">什么情况 4 比特不够用</span></span></a></li><li><a class="level is-mobile" href="#总结"><span class="level-left"><span class="level-item">9</span><span class="level-item">总结</span></span></a></li></ul></div></div><style>#toc .menu-list > li > a.is-active + .menu-list { display: block; }#toc .menu-list > li > a + .menu-list { display: none; }</style><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a><p class="is-size-7"><span>&copy; 2026 dsjerry</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a><br><span id="busuanzi_container_site_uv">共<span id="busuanzi_value_site_uv">0</span>个访客</span><br><br><a target="_blank" rel="noopener" href="http://beian.miit.gov.cn">粤ICP备20067843号</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Attribution 4.0 International" href="https://creativecommons.org/licenses/by/4.0/"><i class="fab fa-creative-commons-by"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-cn");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js" defer></script><script>window.addEventListener("load", () => {
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        content: {
+          message: "此网站使用Cookie来改善您的体验。",
+          dismiss: "知道了！",
+          allow: "允许使用Cookie",
+          deny: "拒绝",
+          link: "了解更多",
+          policy: "Cookie政策",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      });
+    });</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script><!-- hexo injector body_end start -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    mermaid.initialize({"startOnLoad":true});
+  });
+</script>
+
+<script src="/js/logo.js"></script>
+<!-- hexo injector body_end end --></body></html>
