@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta><title>Orca：给多个 agent 配一间办公室 - smalljerry aka dsjerry</title><link rel="manifest" href="/manifest.json"><meta name="application-name" content="dsjerry&#039;s blog"><meta name="msapplication-TileImage" content="/images/smalljerry-favicon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="dsjerry&#039;s blog"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="description" content="同时开三个 agent 改同一个仓库，第一个问题不是模型不够强，是它们会互相覆盖文件。Orca 是一层桌面应用，把「谁在哪个目录干活、干完结果回给谁、明天还记不记得」这三件事变成可管理的结构，代价是必须先接受它的目录约定。"><meta property="og:type" content="blog"><meta property="og:title" content="Orca：给多个 agent 配一间办公室"><meta property="og:url" content="https://smalljerry.cn/2026/12/10/Orca/"><meta property="og:site_name" content="smalljerry aka dsjerry"><meta property="og:description" content="同时开三个 agent 改同一个仓库，第一个问题不是模型不够强，是它们会互相覆盖文件。Orca 是一层桌面应用，把「谁在哪个目录干活、干完结果回给谁、明天还记不记得」这三件事变成可管理的结构，代价是必须先接受它的目录约定。"><meta property="og:locale" content="zh_CN"><meta property="og:image" content="https://aka.doubaocdn.com/s/xjhViqlmZK"><meta property="article:published_time" content="2026-12-09T17:10:00.000Z"><meta property="article:modified_time" content="2026-12-10T01:33:50.843Z"><meta property="article:author" content="dsjerry"><meta property="article:tag" content="ai"><meta property="article:tag" content="agent"><meta property="twitter:card" content="summary"><meta property="twitter:image:src" content="https://aka.doubaocdn.com/s/xjhViqlmZK"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","mainEntityOfPage":{"@type":"WebPage","@id":"https://smalljerry.cn/2026/12/10/Orca/"},"headline":"Orca：给多个 agent 配一间办公室","image":[],"datePublished":"2026-12-09T17:10:00.000Z","dateModified":"2026-12-10T01:33:50.843Z","author":{"@type":"Person","name":"dsjerry"},"publisher":{"@type":"Organization","name":"smalljerry aka dsjerry","logo":{"@type":"ImageObject","url":"https://smalljerry.cn/images/smalljerry-logo.svg"}},"description":"同时开三个 agent 改同一个仓库，第一个问题不是模型不够强，是它们会互相覆盖文件。Orca 是一层桌面应用，把「谁在哪个目录干活、干完结果回给谁、明天还记不记得」这三件事变成可管理的结构，代价是必须先接受它的目录约定。"}</script><link rel="canonical" href="https://smalljerry.cn/2026/12/10/Orca/"><link rel="icon" href="/images/smalljerry-favicon.svg"><link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0/css/all.css"><link data-pjax rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.7.0/styles/atom-one-dark.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;600&amp;family=Source+Code+Pro"><link data-pjax rel="stylesheet" href="/css/default.css"><style>body>.footer,body>.navbar,body>.section{opacity:0}</style><!--!--><script>var _hmt = _hmt || [];
+        (function() {
+            var hm = document.createElement("script");
+            hm.src = "//hm.baidu.com/hm.js?4b1b8ea31347bc0c974b11aca38a6236";
+            var s = document.getElementsByTagName("script")[0];
+            s.parentNode.insertBefore(hm, s);
+        })();</script><!--!--><script src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js" defer></script><!--!--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/css/lightgallery.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css"><!--!--><!--!--><style>.pace{-webkit-pointer-events:none;pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.pace-inactive{display:none}.pace .pace-progress{background:#3273dc;position:fixed;z-index:2000;top:0;right:100%;width:100%;height:2px}</style><script src="https://cdn.jsdelivr.net/npm/pace-js@1.2.4/pace.min.js"></script><!--!--><!--!--><script data-ad-client="ca-pub-5233359657851046" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" async></script><!-- hexo injector head_end start --><script>
+  (function () {
+      function switchTab() {
+          if (!location.hash) {
+            return;
+          }
+
+          const id = '#' + CSS.escape(location.hash.substring(1));
+          const $tabMenu = document.querySelector(`.tabs a[href="${id}"]`);
+          if (!$tabMenu) {
+            return;
+          }
+
+          const $tabMenuContainer = $tabMenu.parentElement.parentElement;
+          Array.from($tabMenuContainer.children).forEach($menu => $menu.classList.remove('is-active'));
+          Array.from($tabMenuContainer.querySelectorAll('a'))
+              .map($menu => document.getElementById($menu.getAttribute("href").substring(1)))
+              .forEach($content => $content.classList.add('is-hidden'));
+
+          if ($tabMenu) {
+              $tabMenu.parentElement.classList.add('is-active');
+          }
+          const $activeTab = document.querySelector(id);
+          if ($activeTab) {
+              $activeTab.classList.remove('is-hidden');
+          }
+      }
+      switchTab();
+      window.addEventListener('hashchange', switchTab, false);
+  })();
+  </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/darkreader/4.9.58/darkreader.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+<link rel="stylesheet" href="/css/aplayer.css">
+
+<link rel="stylesheet" href="/css/logo.css">
+
+<link rel="stylesheet" href="/css/theme-toggle.css">
+
+<link rel="stylesheet" href="/css/custom-shadow.css">
+<!-- hexo injector head_end end --><meta name="generator" content="Hexo 7.3.0"><link rel="alternate" href="/atom.xml" title="smalljerry aka dsjerry" type="application/atom+xml">
+</head><body class="is-3-column"><nav class="navbar navbar-main"><div class="container navbar-container"><div class="navbar-brand justify-content-center"><a class="navbar-item navbar-logo" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a></div><div class="navbar-menu"><div class="navbar-start"><a class="navbar-item" href="/">首页</a><a class="navbar-item" href="/archives">归档</a><a class="navbar-item" href="/categories">分类</a><a class="navbar-item" href="/tags">标签</a><a class="navbar-item" href="/about">关于</a><a class="navbar-item" href="/ademo">示例</a></div><div class="navbar-end"><a class="navbar-item" title="切换主题" href="javascript:;" id="theme-toggle-button"><i class="fas fa-moon" id="theme-toggle-icon"></i></a><a class="navbar-item" target="_blank" rel="noopener" title="My GitHub" href="https://github.com/dsjerry"><i class="fab fa-github"></i></a><a class="navbar-item is-hidden-tablet catalogue" title="目录" href="javascript:;"><i class="fas fa-list-ul"></i></a><a class="navbar-item search" title="搜索" href="javascript:;"><i class="fas fa-search"></i></a></div></div></div></nav><section class="section"><div class="container"><div class="columns"><div class="column order-2 column-main is-8-tablet is-8-desktop is-6-widescreen"><div class="card"><div class="card-image"><span class="image is-7by3"><img class="fill" src="https://aka.doubaocdn.com/s/xjhViqlmZK" alt="Orca：给多个 agent 配一间办公室"></span></div><article class="card-content article" role="article"><div class="article-meta is-size-7 is-uppercase level is-mobile"><div class="level-left"><span class="level-item"><time dateTime="2026-12-09T17:10:00.000Z" title="12/10/2026, 1:10:00 AM">2026-12-10</time>发表</span><span class="level-item"><time dateTime="2026-12-10T01:33:50.843Z" title="12/10/2026, 9:33:50 AM">2026-12-10</time>更新</span><span class="level-item"><a class="link-muted" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></span><span class="level-item">27 分钟读完 (大约4004个字)</span><span class="level-item" id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv">0</span>次访问</span></div></div><h1 class="title is-3 is-size-4-mobile">Orca：给多个 agent 配一间办公室</h1><div class="content"><p>同时开三个 agent 改同一个仓库，第一个问题不是模型不够强，是它们会互相覆盖文件。Orca 是一层桌面应用，把「谁在哪个目录干活、干完结果回给谁、明天还记不记得」这三件事变成可管理的结构，代价是必须先接受它的目录约定。</p>
+<span id="more"></span>
+
+<p>情景：一个会话改支付模块，另一个会话补测试，第三个在修文档。三个终端窗口并排，各自都在改 <code>src/</code>，<code>git status</code> 里几十个文件混在一起，分不清哪处改动来自哪次对话。模型越强，这种混乱来得越快——因为每个 agent 都真的在动手。</p>
+<p>Orca 的自述是 ADE，即 Agent Development Environment，agent 开发环境。这个定位要拆开看：它不是模型，不跑推理，页面里一行 prompt 都不处理。你选 Claude，它起的是本机的 <code>claude</code>；你选 Codex，它起的是 <code>codex</code>。它管的是这些 CLI 进程的工作目录、会话、权限和生命周期。</p>
+<p>一句话概括它做的事：<strong>不生产智能，生产秩序。</strong></p>
+<h2 id="它解决的不是模型能力问题"><a href="#它解决的不是模型能力问题" class="headerlink" title="它解决的不是模型能力问题"></a>它解决的不是模型能力问题</h2><p>四个日常麻烦，全都与模型强弱无关。</p>
+<table>
+<thead>
+<tr>
+<th>麻烦</th>
+<th>具体表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>会话是散的</td>
+<td>想接着上次，得敲 <code>codex resume</code> 翻时间戳，靠记忆认哪一条</td>
+</tr>
+<tr>
+<td>任务不能并行</td>
+<td>两个 agent 改同一目录，后写的覆盖先写的</td>
+</tr>
+<tr>
+<td>任务挂不住</td>
+<td>用 tmux 挂后台，一整天不敢关终端</td>
+</tr>
+<tr>
+<td>人离不开工位</td>
+<td>出门吃个饭，不知道它跑到哪一步</td>
+</tr>
+</tbody></table>
+<p>这四件事有一个共同点：它们的根因在文件系统和进程管理，不在参数规模。所以换更强的模型不解决问题，只会让并行的冲动更强，混乱来得更快。</p>
+<p>⚠️ 先给一条判断：<strong>单 agent 够用的场景，不要上 Orca。</strong> 日常就是一个会话改一个文件，装了只是多一层壳。</p>
+<h2 id="三层结构：项目、工作区、工作树"><a href="#三层结构：项目、工作区、工作树" class="headerlink" title="三层结构：项目、工作区、工作树"></a>三层结构：项目、工作区、工作树</h2><p>Orca 把磁盘上的代码组织成三层。</p>
+<p><strong>项目</strong>是一个文件夹。<strong>工作区</strong>是项目下面的一层，代表一次具体的活。<strong>工作树</strong>是 git 的概念：同一个仓库，多份独立的工作目录，各自检出不同的分支，共用一份提交历史。</p>
+<p>关键在于第三层不是 Orca 自己发明的隔离机制，而是 git 原生的 worktree。所以隔离是文件系统级的：两个工作树就是两个真实目录，A 目录里删文件不影响 B 目录。</p>
+<p>已经进了 git 的项目，新建工作区时会强制创建新的工作树和新的分支。这条设计是整篇文章里最该记住的一句。</p>
+<p><img src="/images/orca-branches.png" alt="分支列表，每条分支后面都跟着「打开工作区」"></p>
+<p>在 Orca 里，分支和工作区是同一个东西。看到分支列表，等于看到工作区列表。</p>
+<p>这套隔离买到三件事。</p>
+<p><strong>并行安全。</strong> 五个 agent 改五个模块，各在各的目录里，谁也不覆盖谁。合并冲突留到最后统一处理，而不是在过程中互相踩。</p>
+<p><strong>可以比稿。</strong> 同一段 prompt 发给 Claude 和 Codex，两个工作树的 diff 摆在一起，谁改得干净用谁。这件事在单目录里做不到，因为第二个 agent 会覆盖第一个的结果。</p>
+<p><strong>审查有落点。</strong> 工作树、终端、diff、PR、任务状态收在一个窗口里，不用在编辑器和浏览器之间来回找。</p>
+<p>⚠️ 但它有个前提：<strong>没有进 git 的项目，工作区只是一个分组壳子。</strong> 不会建工作树，不会隔离文件，效果等同于在项目下新开一个标签页。这套东西的入场券是代码已经进了 git。</p>
+<h2 id="主话题只聊天，子话题去干活"><a href="#主话题只聊天，子话题去干活" class="headerlink" title="主话题只聊天，子话题去干活"></a>主话题只聊天，子话题去干活</h2><p>第二层设计比 worktree 更容易被忽略：主话题不执行，执行交给子话题。</p>
+<p>主话题负责理解需求、拆解任务、派活、收结果。子话题各自绑定一个工作树，真正去读代码、改文件、跑测试。</p>
+<p><img src="/images/orca-orchestration.png" alt="用 &#x2F;orchestration 把任务派给 Hermes，回复里带着子分支和 handoff 消息 ID"></p>
+<p>上图里子分支 <code>dsjerry/score-library-research</code>、工作区路径、handoff 消息 ID 都是真实生成的。派出去的不是一句「帮我找找」，而是一份任务书：文件放哪、要不要 push、完成后回报什么。</p>
+<p><img src="/images/orca-worker-plan.png" alt="worker 自己的计划清单，P1 到 P10 逐项打勾"></p>
+<p>左边树里能看到「1 个子项」，右边是 worker 自己的执行计划。主话题始终只有一层，不会因为子任务读了三十个文件而被上下文挤爆。</p>
+<p>这个分工买到四件事。</p>
+<ul>
+<li><strong>上下文不膨胀。</strong> 主 Agent 不执行，就不会被几十个文件的 diff 填满，能一直保持清醒的判断力。</li>
+<li><strong>随时能问。</strong> 「到哪了，还要多久」直接问，它读进度回你，不用打断正在跑的活。</li>
+<li><strong>能插队、能喊停。</strong> 有急事一句话转向，跑偏了一句停。</li>
+<li><strong>能群发。</strong> 五个子话题跑完，一句指令同时下发给它们做收尾。</li>
+</ul>
+<p>子话题完成后自动关闭，工作树清理掉，左侧列表不会越积越长。</p>
+<h3 id="两个-skill，一条分界"><a href="#两个-skill，一条分界" class="headerlink" title="两个 skill，一条分界"></a>两个 skill，一条分界</h3><p>Orca 内置两个 skill，边界值得单独说，因为踩错会白干。</p>
+<table>
+<thead>
+<tr>
+<th>skill</th>
+<th>管什么</th>
+<th>特征</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>orca-cli</code></td>
+<td>怎么开：建工作树、改配置、调界面</td>
+<td>单向下发，不指望回报</td>
+</tr>
+<tr>
+<td><code>orchestration</code></td>
+<td>怎么收：派活、等结果、阻塞式问答、决策闸口、任务依赖</td>
+<td>要监督，要汇总</td>
+</tr>
+</tbody></table>
+<p>不点名 skill 的时候，它可能自己起一个内部 subagent 把活干完。表面上是「派了」，实际上是它在同一个会话里偷偷做完了，工作树、隔离、回报全都没有发生。</p>
+<p>⚠️ 另一件事：<strong>@ 一个 Bot，不等于把活派给它。</strong> 它会明确告诉你这一点。</p>
+<p><img src="/images/orca-bot-selfintro.png" alt="Bot 的自述：想让我接手某个工作区，请通过 bot 管理流程交给我"></p>
+<h2 id="Bot：有记忆的岗位"><a href="#Bot：有记忆的岗位" class="headerlink" title="Bot：有记忆的岗位"></a>Bot：有记忆的岗位</h2><p>Bot 是 Orca 里最容易被误解的功能。它不是聊天框，是一个带待办队列、带记忆、有明确职责的常驻角色。</p>
+<p><img src="/images/orca-bots.png" alt="Bots 列表，每个下面标着上次活跃时间"></p>
+<p>每个 Bot 由三部分组成：Soul 定义它是什么角色、守什么规矩；Memory 记录跨会话积累的事实与偏好；Rejects 记录被否决过的方案，避免反复提出同样的建议。</p>
+<p><img src="/images/orca-blog-editor.png" alt="「博客主编」按站点规范生成 1920×819 的封面，输出 PNG 与 HTML 源文件"></p>
+<p>这个例子里，Bot 记住的是「本站封面固定 1920×819、深色底、标题左对齐」这类约束。第二十次生成时它还知道，不需要重新交代。</p>
+<p>哪些角色适合做成 Bot，判断标准只有一条：<strong>这个岗位有持续的产出，并且需要记住东西。</strong> 「Golang 高手」这种能力标签不成立，编码规范应该写进 <code>AGENTS.md</code>，让每个 agent 都读到，而不是塞进一个 Bot 的记忆里。写稿、审稿、配图、提交信息整理这类有交付物、有历史偏好的岗位才成立。</p>
+<h3 id="它还能跑出-Orca-之外"><a href="#它还能跑出-Orca-之外" class="headerlink" title="它还能跑出 Orca 之外"></a>它还能跑出 Orca 之外</h3><p>连接器让 Bot 接触外部系统。</p>
+<p><img src="/images/orca-connector.png" alt="连接器列表：GitHub 与 Vercel，均已登录"></p>
+<p>上图里「以 @dsjerry 身份登录」这行字是重点。它意味着 Bot 用的是你本机的 git 凭据，能以你的身份读仓库、写评论、推代码。</p>
+<p><img src="/images/orca-pr-review.png" alt="Bot 在 PR 评论区做的质量评审"></p>
+<p>这次评审里，它先纠正了一处事实（不是被拒，是被另一个提交取代），再按严重程度列出问题，最后问要不要按提交规范 push 并开新 PR。评审从「打开编辑器问」变成「在 PR 里 @ 一句」。</p>
+<p>⚠️ 代价要写清楚：<strong>能推代码，就能推错代码。</strong> 这类连接器的权限等同于把你的 GitHub 账号交给它用。</p>
+<h2 id="六步上手"><a href="#六步上手" class="headerlink" title="六步上手"></a>六步上手</h2><ol>
+<li><strong>安装。</strong> 三端都有安装包，默认不登录、不写配置，可以先用本地模型试。</li>
+<li><strong>添加项目。</strong> 选磁盘目录。已进 git 的项目会显示分支标记。</li>
+<li><strong>创建工作区。</strong> 四项：所属项目、运行位置（本机或远程）、工作区名字、用哪个 agent。第四项列出的是你本机装了哪些 CLI，不是模型列表。</li>
+<li><strong>配权限与主机。</strong> 这一步最需要谨慎，见下。</li>
+<li><strong>配手机。</strong> 扫码配对，手机端可查看会话与任务状态。</li>
+<li><strong>装两个 skill。</strong> 不装只能用单机、单会话，编排能力等于没有。</li>
+</ol>
+<p><img src="/images/orca-agent-menu.png" alt="agent 选择菜单，列的是本机安装的 CLI：Claude、Codex、OpenCode、DeepSeek Harness 等"></p>
+<h3 id="权限四档"><a href="#权限四档" class="headerlink" title="权限四档"></a>权限四档</h3><p><img src="/images/orca-permission.png" alt="权限菜单：请求批准、接受编辑、替我批准、完全访问"></p>
+<table>
+<thead>
+<tr>
+<th>档位</th>
+<th>行为</th>
+<th>适用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>请求批准</td>
+<td>每个动作都问你</td>
+<td>陌生仓库、生产分支</td>
+</tr>
+<tr>
+<td>接受编辑</td>
+<td>改文件不问，跑命令要问</td>
+<td>日常开发，推荐起点</td>
+</tr>
+<tr>
+<td>替我批准</td>
+<td>按规则自动放行常见操作</td>
+<td>信任仓库与任务边界之后</td>
+</tr>
+<tr>
+<td>完全访问</td>
+<td>改文件、跑命令、删东西都不问</td>
+<td>明确知道自己在做什么</td>
+</tr>
+</tbody></table>
+<p>完全访问的本质是把 shell 交给模型。它能自己装依赖、删目录、改系统配置，全程不确认。这个档位在演示和批量重构里很爽，但它不是「更高级的默认值」，而是一次权限让渡。</p>
+<h3 id="会话与任务的可观测性"><a href="#会话与任务的可观测性" class="headerlink" title="会话与任务的可观测性"></a>会话与任务的可观测性</h3><p><img src="/images/orca-sessions.png" alt="会话历史，可按工作区、项目、主机筛选"></p>
+<p>24 个会话合成一张表，可以按工作区、项目筛选，也能切主机：本地 Mac、远程 win11、所有主机。每条会话都标着它是哪个 agent、哪个模型跑的，还带当前工作树。</p>
+<p><img src="/images/orca-task-card.png" alt="任务卡的活动时间线：22:59 提问、23:16 决策、23:43 回报、23:50 完成"></p>
+<p>任务卡的「活动」是一条完整时间线，提问、回答、worker 回报、完成都挂在上面。决策留痕，进度可见，不用守着终端。</p>
+<h2 id="它不适合谁"><a href="#它不适合谁" class="headerlink" title="它不适合谁"></a>它不适合谁</h2><p>四条局限，都是实机踩出来的。</p>
+<p><strong>一，token 会放大。</strong> 主 Agent 派五个 worker，每个各自读代码、各自汇总，中间传递量是单会话的数倍。同类活单 agent 三亿 token，走编排十亿以上。</p>
+<p><strong>二，单 agent 够用的时候不要上。</strong> 它只解决三类需求：多任务并行、多模型分工、长时间挂机巡检。其余场景装上只是多一层壳。</p>
+<p><strong>三，会话只能搜索，不能收藏归档。</strong> 临时会话用完就闲置，下次想翻出来接着问，只能靠关键词捞。</p>
+<p><strong>四，版本会漂。</strong> 本机 1.4.292，远程那台已经 1.4.301。个人用无所谓，团队统一就麻烦：文档里写的按钮，下个版本可能已经挪位置。</p>
+<p><img src="/images/orca-remote-host.png" alt="远程主机页面，黄字提示版本高于本应用"></p>
+<p>手机端还有一条要修正措辞：远程执行本身支持，断掉的是手机这一环。手机配对的是当前这台电脑，电脑关机就够不到远程那台机器上的项目。不是不能远程，是移动端这条链路没打通。</p>
+<h2 id="它和另外两个不是一类东西"><a href="#它和另外两个不是一类东西" class="headerlink" title="它和另外两个不是一类东西"></a>它和另外两个不是一类东西</h2><p>经常被拿来对比的三个工具，解决的是三件不同的事。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cherry Studio</th>
+<th>OpenCode OMO</th>
+<th>Orca</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>形态</td>
+<td>桌面客户端</td>
+<td>OpenCode 插件</td>
+<td>桌面应用</td>
+</tr>
+<tr>
+<td>解决什么</td>
+<td>一个窗口对接多家模型，带知识库与预设助手</td>
+<td>把单个会话拆成角色团队</td>
+<td>多个 CLI 并行，各占一个工作树</td>
+</tr>
+<tr>
+<td>隔离方式</td>
+<td>没有，纯对话</td>
+<td>进程内角色隔离</td>
+<td>文件系统级隔离</td>
+</tr>
+<tr>
+<td>谁在干活</td>
+<td>模型 + MCP 工具</td>
+<td>OpenCode 内的角色</td>
+<td>各家 CLI 本身</td>
+</tr>
+</tbody></table>
+<p>用一句话定位：Cherry Studio 是工作台，OMO 是团队编制，Orca 是办公场地。</p>
+<p>OMO 的团队编制值得展开一层，因为它比「拆成几个角色」更细：每个角色可以绑定不同的模型。</p>
+<p><img src="/images/orca-omo-roles.png" alt="CC Switch 里为 OMO 配置的 11 个 Agent 及其模型分配"></p>
+<p>主 Agent 四个：Sisyphus 主编排器、Hephaestus 自主深度工作者、Prometheus 战略规划者、Atlas 任务管理器。子 Agent 七个：Oracle 战略顾问、Librarian 多仓研究员、Explore 快速代码搜索等。</p>
+<p>真正的设计意图在右侧的模型列。主编排器用 MiMo V2.5，深度工作者用 MiMo V2.5 Pro，战略规划与顾问用 GLM-5.2，研究与代码搜索用 DeepSeek V4 Flash。<strong>规划类岗位配贵模型，检索类岗位配便宜快的模型</strong>，这是按岗位分配推理预算，不是简单地把任务分包。</p>
+<p>Orca 不做这件事。它的粒度是「这个工作区用哪个 CLI」，不细化到「这个角色用哪个模型」。所以两者不冲突，可以叠：在 Orca 的工作树里跑 OpenCode 加 OMO，树内再分工。房子是 Orca 的，团队是 OMO 的。</p>
+<h2 id="什么时候该上"><a href="#什么时候该上" class="headerlink" title="什么时候该上"></a>什么时候该上</h2><p>回到开头那四个麻烦。</p>
+<p>会话散、不能并行、挂不住、离不开工位，换更强的模型解决不了，因为它们不是模型能力问题，是管理方式问题。</p>
+<p>Orca 给的是三层秩序：工作树解决「能不能并行」，主话题派子话题解决「并行之后乱不乱」，Bots 解决「这件事明天还记不记得」。</p>
+<p><strong>它不提升 agent 的上限，它提升你对 agent 的掌控力。</strong> 而上限已经被模型厂商推得很快了，缺的恰恰是掌控力。</p>
+<p>但请把它当工具，别当答案。你的活一个 agent 就能干完，就别为了并行而并行。等到真的开始排队等 agent、真的记不住自己开了几个会话，那时候再上，收益最大。</p>
+<h2 id="版本记录"><a href="#版本记录" class="headerlink" title="版本记录"></a>版本记录</h2><table>
+<thead>
+<tr>
+<th>日期</th>
+<th>版本</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2026-12-10</td>
+<td>1.4.301</td>
+<td>初稿，基于实机操作与官方文档</td>
+</tr>
+</tbody></table>
+</div><div class="article-licensing box"><div class="licensing-title"><p>Orca：给多个 agent 配一间办公室</p><p><a href="https://smalljerry.cn/2026/12/10/Orca/">https://smalljerry.cn/2026/12/10/Orca/</a></p></div><div class="licensing-meta level is-mobile"><div class="level-left"><div class="level-item is-narrow"><div><h6>作者</h6><p>dsjerry</p></div></div><div class="level-item is-narrow"><div><h6>发布于</h6><p>2026-12-10</p></div></div><div class="level-item is-narrow"><div><h6>更新于</h6><p>2026-12-10</p></div></div><div class="level-item is-narrow"><div><h6>许可协议</h6><p><a class="icons" rel="noopener" target="_blank" title="Creative Commons" href="https://creativecommons.org/"><i class="icon fab fa-creative-commons"></i></a><a class="icons" rel="noopener" target="_blank" title="Attribution" href="https://creativecommons.org/licenses/by/4.0/"><i class="icon fab fa-creative-commons-by"></i></a><a class="icons" rel="noopener" target="_blank" title="Noncommercial" href="https://creativecommons.org/licenses/by-nc/4.0/"><i class="icon fab fa-creative-commons-nc"></i></a></p></div></div></div></div></div><div class="article-tags is-size-7 mb-4"><span class="mr-2">#</span><a class="link-muted mr-2" rel="tag" href="/tags/ai/">ai</a><a class="link-muted mr-2" rel="tag" href="/tags/agent/">agent</a></div><div class="sharethis-inline-share-buttons"></div><script src="https://platform-api.sharethis.com/js/sharethis.js#property=600a73038bb33e00116e6fcd&amp;product=inline-share-buttons" defer></script></article></div><!--!--><nav class="post-navigation mt-4 level is-mobile"><div class="level-end"><a class="article-nav-next level level-item link-muted" href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><span class="level-item">模型量化</span><i class="level-item fas fa-chevron-right"></i></a></div></nav><div class="card" id="comments"><div class="card-content"><h3 class="title is-5">评论</h3><script src="https://giscus.app/client.js" repo="dsjerry/dsjerry.github.io" data-repo="dsjerry/dsjerry.github.io" data-repo-id="MDEwOlJlcG9zaXRvcnkyNDUzMzc4MDU=" data-category-id="DIC_kwDODp-Ozc4C7R_B" data-category="Announcements" data-mapping="title" data-strict="0" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="bottom" data-theme="preferred_color_scheme" data-lang="zh-CN" crossorigin="anonymous" async></script></div></div></div><div class="column column-left is-4-tablet is-4-desktop is-3-widescreen  order-1"><div class="card widget" data-type="categories"><div class="card-content"><div class="menu"><h3 class="menu-label">分类</h3><ul class="menu-list"><li><a class="level is-mobile" href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/"><span class="level-start"><span class="level-item">人工智能</span></span><span class="level-end"><span class="level-item tag">7</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%89%8D%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">前端学习</span></span><span class="level-end"><span class="level-item tag">38</span></span></a></li><li><a class="level is-mobile" href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/"><span class="level-start"><span class="level-item">后端学习</span></span><span class="level-end"><span class="level-item tag">15</span></span></a></li><li><a class="level is-mobile" href="/categories/%E8%BD%AF%E4%BB%B6%E9%85%8D%E7%BD%AE/"><span class="level-start"><span class="level-item">软件配置</span></span><span class="level-end"><span class="level-item tag">1</span></span></a></li><li><a class="level is-mobile" href="/categories/%E9%83%A8%E7%BD%B2%E8%BF%90%E7%BB%B4/"><span class="level-start"><span class="level-item">部署运维</span></span><span class="level-end"><span class="level-item tag">12</span></span></a></li></ul></div></div></div><div class="card widget"><div class="card-content"><div class="menu"><h3 class="menu-label"><i class="fas fa-music"></i> 听听音乐</h3><div class="aplayer-widget" id="aplayer-widget"></div></div></div></div><div class="card widget" data-type="links"><div class="card-content"><div class="menu"><h3 class="menu-label">链接</h3><ul class="menu-list"><li><a class="level is-mobile" href="https://dsjerry.lofter.com/" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">lofter</span></span><span class="level-right"><span class="level-item tag">dsjerry.lofter.com</span></span></a></li><li><a class="level is-mobile" href="https://space.bilibili.com/85892062" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">bilibili</span></span><span class="level-right"><span class="level-item tag">space.bilibili.com</span></span></a></li><li><a class="level is-mobile" href="https://www.douyin.com/user/MS4wLjABAAAAk81CD3MQxJmSkUKmeATakVo8e-bc3NYFBcHLT3dGv24" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">douyin</span></span><span class="level-right"><span class="level-item tag">www.douyin.com</span></span></a></li><li><a class="level is-mobile" href="https://www.xiaohongshu.com/user/profile/5d367b660000000012015284" target="_blank" rel="noopener"><span class="level-left"><span class="level-item">rednote</span></span><span class="level-right"><span class="level-item tag">www.xiaohongshu.com</span></span></a></li></ul></div></div></div><div class="card widget" data-type="subscribe-email"><div class="card-content"><div class="menu"><h3 class="menu-label">订阅更新</h3><form action="https://feedburner.google.com/fb/a/mailverify" method="post" target="popupwindow" onsubmit="window.open(&#039;https://feedburner.google.com/fb/a/mailverify?uri=smalljerry/fBtC&#039;,&#039;popupwindow&#039;,&#039;scrollbars=yes,width=550,height=520&#039;);return true"><input type="hidden" value="smalljerry/fBtC" name="uri"><input type="hidden" name="loc" value="en_US"><div class="field has-addons"><div class="control has-icons-left is-expanded"><input class="input" name="email" type="email" placeholder="Email"><span class="icon is-small is-left"><i class="fas fa-envelope"></i></span></div><div class="control"><input class="button" type="submit" value="订阅"></div></div><p class="help">By feedburner</p></form></div></div></div><div class="card widget" data-type="recent-posts"><div class="card-content"><h3 class="menu-label">最新文章</h3><article class="media"><figure class="media-left"><a class="image" href="/2026/12/10/Orca/"><img src="https://aka.doubaocdn.com/s/5Cg2pURyV2" alt="Orca：给多个 agent 配一间办公室"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-12-09T17:10:00.000Z">2026-12-10</time></p><p class="title"><a href="/2026/12/10/Orca/">Orca：给多个 agent 配一间办公室</a></p><p class="categories"><a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/"><img src="https://aka.doubaocdn.com/s/hFP0NnHx0w" alt="模型量化"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-12-06T09:59:13.000Z">2026-12-06</time></p><p class="title"><a href="/2026/12/06/%E6%A8%A1%E5%9E%8B%E9%87%8F%E5%8C%96/">模型量化</a></p><p class="categories"><a href="/categories/%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD/">人工智能</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/nest-project-thumb.png" alt="NestJS工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-09-15T06:00:00.000Z">2026-09-15</time></p><p class="title"><a href="/2026/09/15/NestJS%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">NestJS工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/"><img src="/images/express-project-thumb.png" alt="Express工程化手册"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T06:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%B7%A5%E7%A8%8B%E5%8C%96%E6%89%8B%E5%86%8C/">Express工程化手册</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article><article class="media"><figure class="media-left"><a class="image" href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/"><img src="/images/express-base-thumb.png" alt="Express基础入门"></a></figure><div class="media-content"><p class="date"><time dateTime="2026-08-22T02:00:00.000Z">2026-08-22</time></p><p class="title"><a href="/2026/08/22/Express%E5%9F%BA%E7%A1%80%E5%85%A5%E9%97%A8/">Express基础入门</a></p><p class="categories"><a href="/categories/%E5%90%8E%E7%AB%AF%E5%AD%A6%E4%B9%A0/">后端学习</a></p></div></article></div></div><div class="card widget" data-type="tags"><div class="card-content"><div class="menu"><h3 class="menu-label">标签</h3><div class="field is-grouped is-grouped-multiline"><div class="control"><a class="tags has-addons" href="/tags/API/"><span class="tag">API</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Android/"><span class="tag">Android</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Electron/"><span class="tag">Electron</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Express/"><span class="tag">Express</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/IoT/"><span class="tag">IoT</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Linux/"><span class="tag">Linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/NestJS/"><span class="tag">NestJS</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Node-js/"><span class="tag">Node.js</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/Socket/"><span class="tag">Socket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/TypeScript/"><span class="tag">TypeScript</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/WebSocket/"><span class="tag">WebSocket</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/agent/"><span class="tag">agent</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ai/"><span class="tag">ai</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/apache/"><span class="tag">apache</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/css/"><span class="tag">css</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/docker/"><span class="tag">docker</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/expo/"><span class="tag">expo</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ftp/"><span class="tag">ftp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/git/"><span class="tag">git</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/github/"><span class="tag">github</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/js/"><span class="tag">js</span><span class="tag">11</span></a></div><div class="control"><a class="tags has-addons" href="/tags/linux/"><span class="tag">linux</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/llm/"><span class="tag">llm</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/mysql/"><span class="tag">mysql</span><span class="tag">4</span></a></div><div class="control"><a class="tags has-addons" href="/tags/nginx/"><span class="tag">nginx</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/node/"><span class="tag">node</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openclaw/"><span class="tag">openclaw</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/openlayers/"><span class="tag">openlayers</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/php/"><span class="tag">php</span><span class="tag">7</span></a></div><div class="control"><a class="tags has-addons" href="/tags/python/"><span class="tag">python</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react/"><span class="tag">react</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/react-native/"><span class="tag">react-native</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/ts/"><span class="tag">ts</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uniapp/"><span class="tag">uniapp</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/uts/"><span class="tag">uts</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vscode/"><span class="tag">vscode</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/vue/"><span class="tag">vue</span><span class="tag">10</span></a></div><div class="control"><a class="tags has-addons" href="/tags/webgis/"><span class="tag">webgis</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%AE%89%E5%8D%93/"><span class="tag">安卓</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E5%BC%80%E5%8F%91%E8%A7%84%E8%8C%83/"><span class="tag">开发规范</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%89%93%E5%8C%85/"><span class="tag">打包</span><span class="tag">3</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%8E%A5%E5%8F%A3/"><span class="tag">接口</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%95%B0%E6%8D%AE%E5%BA%93/"><span class="tag">数据库</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%A1%8C%E9%9D%A2%E7%AB%AF/"><span class="tag">桌面端</span><span class="tag">2</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E6%B5%8B%E8%AF%95/"><span class="tag">测试</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%8A%B6%E6%80%81%E7%AE%A1%E7%90%86/"><span class="tag">状态管理</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%94%BB%E5%9B%BE/"><span class="tag">画图</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%A7%BB%E5%8A%A8%E7%AB%AF/"><span class="tag">移动端</span><span class="tag">5</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E7%BB%84%E4%BB%B6/"><span class="tag">组件</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E8%B7%A8%E7%AB%AF/"><span class="tag">跨端</span><span class="tag">1</span></a></div><div class="control"><a class="tags has-addons" href="/tags/%E9%9A%8F%E7%AC%94/"><span class="tag">随笔</span><span class="tag">1</span></a></div></div></div></div></div><div class="card widget" data-type="adsense"><div class="card-content"><div class="menu"><h3 class="menu-label">广告</h3><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-5233359657851046" data-ad-slot="1034023065" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script></div></div></div><div class="column-right-shadow is-hidden-widescreen is-sticky"></div></div><div class="column column-right is-4-tablet is-4-desktop is-3-widescreen is-hidden-touch is-hidden-desktop-only order-3 is-sticky"><div class="card widget" data-type="profile"><div class="card-content"><nav class="level"><div class="level-item has-text-centered flex-shrink-1"><div><figure class="image is-128x128 mx-auto mb-2"><img class="avatar is-rounded" src="https://avatars.githubusercontent.com/u/53891546?v=4" alt="life is fantastic!🎆"></figure><p class="title is-size-4 is-block" style="line-height:inherit;">life is fantastic!🎆</p></div></div></nav><nav class="level is-mobile"><div class="level-item has-text-centered is-marginless"><div><p class="heading">文章</p><a href="/archives/"><p class="title">77</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">分类</p><a href="/categories/"><p class="title">5</p></a></div></div><div class="level-item has-text-centered is-marginless"><div><p class="heading">标签</p><a href="/tags/"><p class="title">51</p></a></div></div></nav></div></div><div class="card widget" id="toc" data-type="toc"><div class="card-content"><div class="menu"><h3 class="menu-label">目录</h3><ul class="menu-list"><li><a class="level is-mobile" href="#它解决的不是模型能力问题"><span class="level-left"><span class="level-item">1</span><span class="level-item">它解决的不是模型能力问题</span></span></a></li><li><a class="level is-mobile" href="#三层结构：项目、工作区、工作树"><span class="level-left"><span class="level-item">2</span><span class="level-item">三层结构：项目、工作区、工作树</span></span></a></li><li><a class="level is-mobile" href="#主话题只聊天，子话题去干活"><span class="level-left"><span class="level-item">3</span><span class="level-item">主话题只聊天，子话题去干活</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#两个-skill，一条分界"><span class="level-left"><span class="level-item">3.1</span><span class="level-item">两个 skill，一条分界</span></span></a></li></ul></li><li><a class="level is-mobile" href="#Bot：有记忆的岗位"><span class="level-left"><span class="level-item">4</span><span class="level-item">Bot：有记忆的岗位</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#它还能跑出-Orca-之外"><span class="level-left"><span class="level-item">4.1</span><span class="level-item">它还能跑出 Orca 之外</span></span></a></li></ul></li><li><a class="level is-mobile" href="#六步上手"><span class="level-left"><span class="level-item">5</span><span class="level-item">六步上手</span></span></a><ul class="menu-list"><li><a class="level is-mobile" href="#权限四档"><span class="level-left"><span class="level-item">5.1</span><span class="level-item">权限四档</span></span></a></li><li><a class="level is-mobile" href="#会话与任务的可观测性"><span class="level-left"><span class="level-item">5.2</span><span class="level-item">会话与任务的可观测性</span></span></a></li></ul></li><li><a class="level is-mobile" href="#它不适合谁"><span class="level-left"><span class="level-item">6</span><span class="level-item">它不适合谁</span></span></a></li><li><a class="level is-mobile" href="#它和另外两个不是一类东西"><span class="level-left"><span class="level-item">7</span><span class="level-item">它和另外两个不是一类东西</span></span></a></li><li><a class="level is-mobile" href="#什么时候该上"><span class="level-left"><span class="level-item">8</span><span class="level-item">什么时候该上</span></span></a></li><li><a class="level is-mobile" href="#版本记录"><span class="level-left"><span class="level-item">9</span><span class="level-item">版本记录</span></span></a></li></ul></div></div><style>#toc .menu-list > li > a.is-active + .menu-list { display: block; }#toc .menu-list > li > a + .menu-list { display: none; }</style><script src="/js/toc.js" defer></script></div></div></div></div></section><footer class="footer"><div class="container"><div class="level"><div class="level-start"><a class="footer-logo is-block mb-2" href="/"><img src="/images/smalljerry-logo.svg" alt="smalljerry aka dsjerry" height="28"></a><p class="is-size-7"><span>&copy; 2026 dsjerry</span>  Powered by <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a> &amp; <a href="https://github.com/ppoffice/hexo-theme-icarus" target="_blank" rel="noopener">Icarus</a><br><span id="busuanzi_container_site_uv">共<span id="busuanzi_value_site_uv">0</span>个访客</span><br><br><a target="_blank" rel="noopener" href="http://beian.miit.gov.cn">粤ICP备20067843号</a></p></div><div class="level-end"><div class="field has-addons"><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Creative Commons" href="https://creativecommons.org/"><i class="fab fa-creative-commons"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Attribution 4.0 International" href="https://creativecommons.org/licenses/by/4.0/"><i class="fab fa-creative-commons-by"></i></a></p><p class="control"><a class="button is-transparent is-large" target="_blank" rel="noopener" title="Download on GitHub" href="https://github.com/ppoffice/hexo-theme-icarus"><i class="fab fa-github"></i></a></p></div></div></div></div></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.3.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/npm/moment@2.22.2/min/moment-with-locales.min.js"></script><script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.4/dist/clipboard.min.js" defer></script><script>moment.locale("zh-cn");</script><script>var IcarusThemeSettings = {
+            article: {
+                highlight: {
+                    clipboard: true,
+                    fold: 'unfolded'
+                }
+            }
+        };</script><script data-pjax src="/js/column.js"></script><script src="/js/animation.js"></script><a id="back-to-top" title="回到顶端" href="javascript:;"><i class="fas fa-chevron-up"></i></a><script data-pjax src="/js/back_to_top.js" defer></script><!--!--><!--!--><!--!--><!--!--><script src="https://cdn.jsdelivr.net/npm/cookieconsent@3.1.1/build/cookieconsent.min.js" defer></script><script>window.addEventListener("load", () => {
+      window.cookieconsent.initialise({
+        type: "info",
+        theme: "edgeless",
+        static: false,
+        position: "bottom-left",
+        content: {
+          message: "此网站使用Cookie来改善您的体验。",
+          dismiss: "知道了！",
+          allow: "允许使用Cookie",
+          deny: "拒绝",
+          link: "了解更多",
+          policy: "Cookie政策",
+          href: "https://www.cookiesandyou.com/",
+        },
+        palette: {
+          popup: {
+            background: "#edeff5",
+            text: "#838391"
+          },
+          button: {
+            background: "#4b81e8"
+          },
+        },
+      });
+    });</script><script src="https://cdn.jsdelivr.net/npm/lightgallery@1.10.0/dist/js/lightgallery.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js" defer></script><script>window.addEventListener("load", () => {
+            if (typeof $.fn.lightGallery === 'function') {
+                $('.article').lightGallery({ selector: '.gallery-item' });
+            }
+            if (typeof $.fn.justifiedGallery === 'function') {
+                if ($('.justified-gallery > p > .gallery-item').length) {
+                    $('.justified-gallery > p > .gallery-item').unwrap();
+                }
+                $('.justified-gallery').justifiedGallery();
+            }
+        });</script><!--!--><!--!--><!--!--><!--!--><!--!--><script data-pjax src="/js/main.js" defer></script><div class="searchbox"><div class="searchbox-container"><div class="searchbox-header"><div class="searchbox-input-container"><input class="searchbox-input" type="text" placeholder="想要查找什么..."></div><a class="searchbox-close" href="javascript:;">×</a></div><div class="searchbox-body"></div></div></div><script data-pjax src="/js/insight.js" defer></script><script data-pjax>document.addEventListener('DOMContentLoaded', function () {
+            loadInsight({"contentUrl":"/content.json"}, {"hint":"想要查找什么...","untitled":"(无标题)","posts":"文章","pages":"页面","categories":"分类","tags":"标签"});
+        });</script><!-- hexo injector body_end start -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    mermaid.initialize({"startOnLoad":true});
+  });
+</script>
+
+<script src="/js/logo.js"></script>
+<!-- hexo injector body_end end --></body></html>
